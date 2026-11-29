@@ -80,6 +80,14 @@ mark{background:var(--mark);color:var(--mark-fg);border-radius:2px;padding:0 1px
 .cand .info{font-size:.84rem;min-width:0}
 .cand .hint{color:var(--muted);font-size:.8rem}
 .note{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+.ai{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 16px;margin:12px 0}
+.ai summary{cursor:pointer;font-weight:600}
+.aiRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px;margin-top:8px}
+.aiRow label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--muted);min-width:0}
+.aiRow input[type=text],.aiRow input[type=password]{font:inherit;font-size:.9rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);min-width:0}
+.aiRow label.chk{flex-direction:row;align-items:center;color:var(--fg)}
+.aians{white-space:pre-wrap;margin-top:12px;max-width:68ch;font-family:var(--display);font-size:1.05rem}
+#aiOut{margin-top:8px}
 .tts{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:4px 0 12px}
 .tts button{font:inherit;font-size:.85rem;padding:7px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
 .tts button:first-child{background:var(--accent);color:var(--accent-fg)}
@@ -96,7 +104,7 @@ mark{background:var(--mark);color:var(--mark-fg);border-radius:2px;padding:0 1px
   <p class="sub">Viyana Kuran Okulu Kur'ân-ı Kerîm Meali · 114 sure · sure numarasına veya nüzul sırasına göre</p>
 
   <div class="controls" style="margin-top:0">
-    <span class="seg main" id="segMain"><button data-v="meal" aria-pressed="true">Meal metninde ara</button><button data-v="root" aria-pressed="false">Arapça kökle ara</button></span>
+    <span class="seg main" id="segMain"><button data-v="meal" aria-pressed="true">Meal metninde ara</button><button data-v="root" aria-pressed="false">Arapça kökle ara</button><button data-v="topic" aria-pressed="false">Konu / soru</button></span>
   </div>
 
   <div class="search">
@@ -118,6 +126,21 @@ mark{background:var(--mark);color:var(--mark-fg);border-radius:2px;padding:0 1px
   </div>
 
   <div id="rootPanel" hidden></div>
+  <div id="topicPanel" hidden>
+    <div id="tLog"></div>
+    <details class="ai" id="ai"><summary>Yapay zekâ ile cevapla (isteğe bağlı)</summary>
+      <p class="note">Kendi API anahtarınızı girin. Anahtar yalnızca sizin tarayıcınızda durur ve doğrudan seçtiğiniz sağlayıcıya gönderilir. Soru ve bulunan ayetler o sağlayıcıya iletilir. Ücretsiz kotalar sağlayıcıya göre değişir ve değişebilir.</p>
+      <div class="aiRow">
+        <label>Sağlayıcı <select id="aiP"><option value="gemini">Google Gemini</option><option value="oai">OpenAI uyumlu (Groq, OpenRouter…)</option></select></label>
+        <label>Model <input id="aiM" type="text" autocomplete="off"></label>
+        <label id="aiBL" hidden>Adres <input id="aiB" type="text" autocomplete="off"></label>
+        <label>API anahtarı <input id="aiK" type="password" autocomplete="off"></label>
+        <label class="chk"><input type="checkbox" id="aiR"> Bu cihazda hatırla</label>
+      </div>
+      <button id="aiGo" type="button" class="more" style="margin:10px 0 0">Cevapla</button>
+      <div id="aiOut" aria-live="polite"></div>
+    </details>
+  </div>
   <div class="status" id="status" aria-live="polite">Veri yükleniyor…</div>
   <div class="tts" id="tts" hidden>
     <button id="ttsPlay" type="button">▶ Sonuçları oku</button>
@@ -179,9 +202,10 @@ function seg(id,key,after){var el=$(id);el.addEventListener("click",function(e){
   st[key]=b.dataset.v;st.limit=150;[].forEach.call(el.children,function(x){x.setAttribute("aria-pressed",x===b)});if(after)after();render();});}
 seg("segOrder","order");seg("segMode","mode");
 seg("segMain","main",function(){
-  var root=st.main==="root";
-  $("metaCtl").style.display=root?"none":"contents";
-  $("q").placeholder=root?"Türkçe kelime yazın (örn. sabır, yol, merhamet) veya Arapça kök (صبر)":"Türkçe kelime veya ifade yazın (örn. sabır, kur'an, ahiret)";
+  var root=st.main==="root",topic=st.main==="topic";
+  $("metaCtl").style.display=(root||topic)?"none":"contents";
+  $("q").placeholder=topic?"Bir konu veya soru yazın (örn. İnsanların canı alınırken ne olur)":root?"Türkçe kelime yazın (örn. sabır, yol, merhamet) veya Arapça kök (صبر)":"Türkçe kelime veya ifade yazın (örn. sabır, kur'an, ahiret)";
+  st.tn=60;
   if(root)analyse();});
 $("whole").addEventListener("change",function(){st.whole=this.checked;st.limit=150;render()});
 $("fSure").addEventListener("change",function(){st.sure=this.value;st.limit=150;render()});
@@ -336,6 +360,8 @@ function renderRoot(){
 function render(){stopReading();render0();updateTts();}
 function render0(){
   if(!V.length)return;
+  $("topicPanel").hidden=st.main!=="topic";
+  if(st.main==="topic"){$("rootPanel").hidden=true;renderTopic();return;}
   if(st.main==="root"){
     if(!AR.length){$("rootPanel").hidden=true;$("chips").innerHTML="";$("out").innerHTML="";$("status").textContent="Arapça veri yükleniyor…";
       ensureAR().then(function(){analyse();render()}).catch(function(){$("status").textContent="Arapça veri yüklenemedi. Sayfayı yenileyin."});return;}
@@ -369,6 +395,149 @@ function render0(){
   out.innerHTML=html;
   var mb=$("more");if(mb)mb.addEventListener("click",function(){st.limit+=300;render()});}
 
+
+/* ---------- Konu / soru araması (yapay zekâsız: BM25 + ilgili kelime listesi) ---------- */
+var STOP={};("ne nasil nedir neden nicin niye hangi kim kimler kimin nelerdir var yok mi mu midir mudur olur olurken olarak olan icin ile ve veya ya bir bu su o da de ki gibi en cok daha hakkinda konusunda ilgili dair anlat soyle bilgi ayet ayetler kuran mealde gecer gecen nerede ise ama fakat ben sen biz siz onlar bana").split(" ").forEach(function(w){STOP[w]=1});
+var LEX=[
+"olum,ecel,vefat,ruh,canin,cani$,canlar,olme,olurken,oldugu|olum,olmek,olen,ecel,vefat,ruh,melek,canin,canla,boga,dirilt,elci",
+"ahiret,kiyamet,mahser,dirilis,hesap|ahiret,kiyam,hesap,dirilt,mahser,sur,huzur,mizan",
+"cennet,cehennem,azap|cenne,cehen,azap,ates,nimet,mukafat",
+"sabir,sabr|sabir,sabre,sebat,dayan",
+"dua,yakar|dua,yakar,icabet,cevap,isten",
+"tovbe,pisman,bagis,gunah,magfiret|tovbe,bagisla,magfir,affet,pisma,rahmet,gunah,kabah",
+"namaz,salat|namaz,salat,secde,ruku,kible,abdest",
+"oruc,ramazan|oruc,ramaz,iftar,tutul",
+"zekat,sadaka,infak|zekat,sadak,infak,yoksul,fakir,miskin,yetim,ver",
+"evlilik,evlen,nikah,bosan,talak,es$|evlen,nikah,es,kadin,talak,mehir,bosa,ayril,kocas",
+"miras,varis|miras,varis,vasiye,pay",
+"faiz,borc,ticaret,alisveris|faiz,borc,ticar,alisv,olcu,tarti,veresi",
+"yetim|yetim,himay,mal,haks",
+"anne,baba,ebeveyn|ana,baba,anne,ebeve,iyilik,yaslan",
+"yalan,iftira,dedikodu,gibet|yalan,iftir,gibet,kuskuc,zan,gozet",
+"sihir,buyu,nazar|sihir,buyu,gozle,cin,seyta",
+"seytan,iblis,cin$|seyta,iblis,cin,vesve,fisilt,adem",
+"melek,cebrail|melek,cebra,vahiy,elci",
+"rizik,rizk,gecim,bereket|rizik,rizk,nimet,bereke,gecim,bol",
+"korku,endise,kaygi,huzur,uzun|korku,uzul,huzur,sukun,kalp,emin,tatmin",
+"savas,cihad,carpis|savas,cihad,carpi,harb,oldur,sabir",
+"adalet,zulum,zalim|adale,hak,zulum,zalim,tarti,hukum",
+"yagmur,bulut,ruzgar|yagmu,bulut,ruzga,gokte,yer,bitki,diril",
+"yaratilis,yaratma,insanin yaratil|yarat,toprak,nutfe,damla,balci,alak,cift",
+"peygamber,nebi,resul|peyga,nebi,resul,elci,vahiy,kitap",
+"ruya|ruya,yorum",
+"hamile,dogum,emzir,rahim|hamil,rahim,dogum,sut,emzi,ceni",
+"hirsiz|hirsi,el,kes",
+"icki,sarap,kumar|sarap,icki,kumar,meysi,ismar,uzum",
+"haram,helal,domuz|haram,helal,domuz,les,kan,yenil,yiyec",
+"hac,umre,kabe|hac,umre,kabe,tavaf,arafa,mina,haram",
+"kabir,mezar,berzah|kabir,mezar,berza,diril,toprak",
+"dunya,dunyayi|dunya,gecic,oyun,eglen,sus,hayat",
+"sirk,put,tevhid|sirk,ortak,put,tevhi,tek,ilah",
+"rahmet,merhamet|rahme,merha,esirg,sefka,bagisl",
+"ilim,akil,dusun|ilim,bilgi,akil,dusun,ogut,ibret,tefekk"
+].map(function(s){var p=s.split("|");return {t:p[0].split(","),e:p[1].split(",")}});
+function kk(w){return w.length>5?w.slice(0,5):w;}
+var TI=null;
+function buildTI(){if(TI)return TI;var df={},docs=[],tot=0;
+  for(var i=0;i<V.length;i++){var tf={},len=0;V[i].ns.split(" ").forEach(function(w){if(w.length<2)return;var k=kk(w);tf[k]=(tf[k]||0)+1;len++});
+    docs.push({tf:tf,len:len});tot+=len;Object.keys(tf).forEach(function(k){df[k]=(df[k]||0)+1});}
+  TI={df:df,docs:docs,avg:tot/V.length,keys:Object.keys(df)};return TI;}
+function docKeys(qk){var T=buildTI();if(qk.length>=5)return T.df[qk]?[qk]:[];
+  return T.keys.filter(function(k){return k.indexOf(qk)===0});}
+function topicSearch(q){
+  var T=buildTI(),N=V.length,nq=norm(q).s.trim(),toks=nq?nq.split(" "):[],used=[],dropped=[];
+  toks.forEach(function(w){if(STOP[w]||w.length<2)dropped.push(w);else used.push(w)});
+  if(!used.length)used=toks.filter(function(w){return w.length>=2});
+  var terms={},exps=[];
+  var rare=used.filter(function(w){var k=kk(w),d=T.df[k]||0;if(k.length<5){d=0;docKeys(k).forEach(function(x){d=Math.max(d,T.df[x])});}return d<N*0.06;});
+  used.forEach(function(w){terms[kk(w)]=(rare.length&&rare.indexOf(w)<0)?0.15:1});
+  LEX.forEach(function(g){var hit=null;
+    for(var a=0;a<used.length&&!hit;a++)for(var b=0;b<g.t.length;b++){var t=g.t[b],ex=t.slice(-1)==="$";
+      if(ex?used[a]===t.slice(0,-1):used[a].indexOf(t)===0){hit=used[a];break;}}
+    if(hit){var add=[];g.e.forEach(function(e){var k=kk(e);if(!(k in terms)){terms[k]=0.8;add.push(e)}});if(add.length)exps.push({w:hit,list:add});}});
+  var plan=[],keyset={};
+  Object.keys(terms).forEach(function(qk){var wt=terms[qk];docKeys(qk).forEach(function(dk){plan.push([dk,wt,qk]);keyset[dk]=1});});
+  var origK={};used.forEach(function(w){origK[kk(w)]=1});
+  var res=[];
+  for(var i=0;i<N;i++){var v=V[i];
+    if(st.sure&&String(v.s)!==st.sure)continue;
+    if(st.yer&&byNo[v.s].yer!==st.yer)continue;
+    var d=T.docs[i],sc=0,seen={};
+    for(var p=0;p<plan.length;p++){var dk=plan[p][0],tf=d.tf[dk];if(!tf)continue;
+      var df=T.df[dk],idf=Math.log(1+(N-df+.5)/(df+.5));
+      sc+=plan[p][1]*idf*tf*2.5/(tf+1.5*(.25+.75*d.len/T.avg));
+      if(plan[p][1]>=0.5)seen[plan[p][2]]=1;}
+    if(sc>0){var nseen=Object.keys(seen).length;res.push({v:v,sc:sc*(1+.45*Math.max(0,nseen-1)),r:[]});}}
+  res.sort(function(a,b){return b.sc-a.sc});
+  var top=res.length?res[0].sc:0;
+  res=res.filter(function(x){return x.sc>=top*0.12});
+  return {res:res,used:used,dropped:dropped,exps:exps,keyset:keyset,found:res.length};}
+function markTopic(x,keyset){var re=/\S+/g,m,ns=x.v.ns,r=[];
+  while((m=re.exec(ns))){if(keyset[kk(m[0])]&&m[0].length>=2)r.push([x.v.ix[m.index],x.v.ix[m.index+m[0].length-1]+1]);}
+  x.r=r;}
+var EX=["İnsanların canı alınırken ne olur","Sabır","Anne babaya iyilik","Yetimin malı","Kıyamet günü hesap","Şeytan insanı nasıl kandırır"];
+function renderTopic(){
+  var q=$("q").value,out=$("out"),chips=$("chips"),status=$("status"),log=$("tLog");
+  if(!norm(q).s.trim()){log.innerHTML="";chips.innerHTML="";st.topTop=[];
+    status.textContent="Bir konu veya soru yazın. Örnekler:";
+    out.innerHTML='<div class="sg">'+EX.map(function(e){return '<button data-ex="'+esc(e)+'"><b>'+esc(e)+'</b></button>'}).join("")+'</div>';return;}
+  var r=topicSearch(q),cap=st.tn||60,top=r.res.slice(0,cap);
+  top.forEach(function(x){markTopic(x,r.keyset)});
+  st.topTop=r.res;
+  var li='<li>Soru: <b>'+esc(q.trim())+'</b></li>';
+  if(r.dropped.length)li+='<li>Atılan soru ekleri: '+esc(r.dropped.join(", "))+'</li>';
+  li+='<li>Aranan kelimeler (ek ve çekimler dikkate alınarak): <b>'+esc(r.used.join(", "))+'</b></li>';
+  r.exps.forEach(function(e){li+='<li>«'+esc(e.w)+'» konusuyla ilişkili eklenen kelimeler: '+esc(e.list.join(", "))+'</li>';});
+  li+='<li>Ayetler, kelimelerin nadirliğine ve ayette kaç kez geçtiğine göre puanlandı. En yüksek puanlı '+top.length+' ayet gösteriliyor (toplam '+r.found+' ilgili ayet).</li>';
+  log.innerHTML='<div class="log"><h3>Yapılan aramalar</h3><ol>'+li+'</ol></div>';
+  if(!top.length){status.textContent="";chips.innerHTML="";out.innerHTML='<div class="empty">İlgili ayet bulunamadı. Soruyu daha kısa veya farklı kelimelerle yazın.</div>';return;}
+  var groups={},ids=[];
+  top.forEach(function(x){var s=x.v.s;if(!groups[s]){groups[s]=[];ids.push(s)}groups[s].push(x)});
+  ids.sort(order);ids.forEach(function(s){groups[s].sort(function(a,b){return a.v.n-b.v.n})});
+  status.textContent=top.length+" ayet · "+ids.length+" sure · "+(st.order==="nuzul"?"nüzul sırasına göre":"sure numarasına göre")+" · bu, anlam eşleştirmesi değil kelime eşleştirmesidir";
+  chips.innerHTML=ids.map(function(s){return '<a href="#g'+s+'" data-g="'+s+'">'+s+'. '+esc(byNo[s].ad)+' <b>'+groups[s].length+'</b></a>'}).join("");
+  var html="";
+  ids.forEach(function(s){var sr=byNo[s];
+    html+='<section class="group" id="g'+s+'"><div class="ghead"><h2>'+s+'. '+esc(sr.ad)+'</h2><span class="meta">Nüzul sırası '+sr.nuzul+' · '+(sr.yer||"—")+' · '+sr.ayet+' ayet · '+groups[s].length+' sonuç</span></div>';
+    groups[s].forEach(function(x){var v=x.v,miss=v.t.indexOf("(Bu ayet kaynak PDF")===0;
+      html+='<div class="v"><div class="n">'+s+':'+v.n+(v.e>v.n?'–'+v.e:'')+'<br><button class="play" type="button" aria-label="Buradan oku" hidden>▶</button></div><div class="t'+(miss?' miss':'')+'">'+hl(v.t,x.r)+'</div></div>';});
+    html+='</section>';});
+  if(r.found>top.length)html+='<button class="more" id="more">Daha fazla göster ('+(r.found-top.length)+' ayet daha)</button>';
+  out.innerHTML=html;
+  var mb=$("more");if(mb)mb.addEventListener("click",function(){st.tn=(st.tn||60)+60;render()});
+  if(st.aiQ!==q.trim())$("aiOut").innerHTML="";}
+$("out").addEventListener("click",function(e){var b=e.target.closest("[data-ex]");if(!b)return;$("q").value=b.dataset.ex;st.tn=60;render();});
+
+/* ---------- İsteğe bağlı: kullanıcının kendi API anahtarıyla özet ---------- */
+var AIK="meal.ai";
+function aiLoad(){try{var o=JSON.parse(localStorage.getItem(AIK)||"null");if(o){$("aiP").value=o.p||"gemini";$("aiK").value=o.k||"";$("aiM").value=o.m||"";$("aiB").value=o.b||"";$("aiR").checked=true;}}catch(e){}aiDefaults();}
+function aiDefaults(){var g=$("aiP").value==="gemini";$("aiBL").hidden=g;
+  if(!$("aiM").value)$("aiM").placeholder=g?"gemini-2.5-flash":"llama-3.3-70b-versatile";
+  if(!$("aiB").value)$("aiB").placeholder="https://api.groq.com/openai/v1";}
+function aiSave(){try{if($("aiR").checked)localStorage.setItem(AIK,JSON.stringify({p:$("aiP").value,k:$("aiK").value,m:$("aiM").value,b:$("aiB").value}));else localStorage.removeItem(AIK);}catch(e){}}
+$("aiP").addEventListener("change",function(){$("aiM").value="";aiDefaults();});
+var SYS="Sen bir Kur'ân meali arama yardımcısısın. Yalnızca aşağıda verilen meal ayetlerine dayanarak Türkçe cevap ver. Her cümlenin sonunda dayandığın ayeti [sure:ayet] biçiminde belirt. Ayetlerde olmayan bilgiyi ekleme; tefsir, hadis veya fıkıh bilgisi katma, fetva verme, kendi yorumunu yapma. Ayetler soruyu cevaplamıyorsa bunu açıkça söyle. Cevabın sonuna şu notu ekle: «Bu cevap yalnızca mealdeki ayetlere dayanır; tefsir veya fetva değildir.»";
+function aiAsk(){
+  var q=$("q").value.trim(),o=$("aiOut"),k=$("aiK").value.trim();
+  if(!q){o.textContent="Önce yukarıya bir soru yazın.";return;}
+  if(!k){o.textContent="API anahtarı girin.";return;}
+  var ctx=(st.topTop||[]).slice(0,40).map(function(x){var v=x.v;return "["+v.s+":"+v.n+"] "+cleanTr(v.t).slice(0,600)}).join("\n");
+  if(!ctx){o.textContent="Önce arama sonucu olmalı.";return;}
+  var user="Soru: "+q+"\n\nMeal ayetleri:\n"+ctx;
+  aiSave();st.aiQ=q;o.textContent="Cevap hazırlanıyor…";$("aiGo").disabled=true;
+  var prov=$("aiP").value,model=$("aiM").value.trim()||$("aiM").placeholder,req;
+  if(prov==="gemini")req=fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},
+    body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:"user",parts:[{text:user}]}],generationConfig:{temperature:0.2}})});
+  else{var base=($("aiB").value.trim()||$("aiB").placeholder).replace(/\/+$/,"");
+    req=fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+k},
+    body:JSON.stringify({model:model,temperature:0.2,messages:[{role:"system",content:SYS},{role:"user",content:user}]})});}
+  req.then(function(r){return r.text().then(function(t){var j;try{j=JSON.parse(t)}catch(e){}
+      if(!r.ok)throw new Error("HTTP "+r.status+" "+((j&&j.error&&(j.error.message||j.error))||t).toString().slice(0,300));return j;})})
+  .then(function(j){var a=prov==="gemini"?((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(function(p){return p.text||""}).join(""):(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";
+    o.innerHTML='<div class="aians">'+esc(a||"Boş cevap döndü.")+'</div><p class="note">Bu cevap yapay zekâ tarafından, yukarıdaki ayetlere dayanarak üretildi. Hata yapabilir. Alıntıları ayetlerle karşılaştırın.</p>';})
+  .catch(function(e){o.textContent="Hata: "+e.message+" (anahtar, model adı ve internet bağlantısını kontrol edin)";})
+  .then(function(){$("aiGo").disabled=false;});}
+$("aiGo").addEventListener("click",aiAsk);aiLoad();
 
 /* ---------- Sesli okuma (tarayıcının metin okuma sesi) ---------- */
 var TTS=("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window);
