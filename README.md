@@ -10,7 +10,7 @@ Kur'ân-ı Kerîm mealinde Türkçe arama yapan, sonuçları **sure numarasına*
 - **Süzgeçler:** Tek bir sure, Mekke veya Medine'de inen sureler.
 - **Arapça kökle arama:** Türkçe bir kelime yazılır. Uygulama mealde o kelimenin geçtiği ayetleri bulur, bu ayetlerde en çok birlikte geçen Arapça kökleri sıralar. Seçilen kökün Kur'ân'daki tüm geçişleri Arapçasıyla ve mealiyle gösterilir. Yapılan her arama adımı "Yapılan aramalar" kutusunda yazılır. Arapça harflerle kök de (`صبر`) doğrudan yazılabilir.
 - **Konu / soru araması:** "İnsanların canı alınırken ne olur" gibi bir soru yazılır. Soru ekleri atılır, kelimeler ek ve çekimleriyle aranır, konuyla ilişkili kelimeler (ölüm, ecel, melek vb.) eklenir. Ayetler BM25 ile puanlanır. Yapay zekâ kullanılmaz, çevrimdışı çalışır. Bu kelime eşleştirmesidir, anlam eşleştirmesi değildir: ilgili bazı ayetler ilk sıralarda çıkmayabilir, "Daha fazla göster" ile açılır. İlişkili kelime listesi `index.html` içinde `LEX` dizisindedir ve genişletilebilir.
-- **İsteğe bağlı yapay zekâ cevabı:** Konu modunda "Yapay zekâ ile cevapla" bölümünde kendi API anahtarınızı (Google Gemini veya OpenAI uyumlu bir servis) girersiniz. Soru ve bulunan ayetler sağlayıcıya gönderilir, model yalnızca bu ayetlere dayanarak cevap vermeye yönlendirilir. Anahtar yalnızca tarayıcınızda ("Bu cihazda hatırla" işaretliyse) saklanır. Ücretsiz kotalar ve model adları sağlayıcıya göre değişir, model alanını güncel adla değiştirebilirsiniz. Yapay zekâ cevabı hata yapabilir, alıntıları ayetlerle karşılaştırın.
+- **Yapay zekâ ile cevap (kendi API anahtarınızla):** Konu modunda anahtarınızı (Google Gemini veya OpenAI uyumlu bir servis) girip "Soruyu cevapla"ya basarsınız. İki aşamalı çalışır: önce model sorudan mealde geçecek arama kelimelerini çıkarır, uygulama bu kelimelerle en ilgili 100 ayeti toplar, sonra model yalnızca bu ayetlere dayanarak konuya göre gruplanmış, `[sure:ayet]` alıntılı bir cevap yazar. Anahtar yalnızca tarayıcınızda ("Bu cihazda hatırla" işaretliyse) saklanır. Soru ve ayetler seçtiğiniz sağlayıcıya gönderilir. Ücretsiz kotalar ve model adları değişebilir, model alanını güncel adla değiştirebilirsiniz. Kota (dakikalık token) düşük servislerde "429" hatası görürseniz birkaç dakika bekleyin. Cevap hata yapabilir, alıntıları ayetlerle karşılaştırın.
 - **Sesli okuma:** Sonuçlar tarayıcının metin okuma sesiyle sırayla okunur (sure adı, ayet numarası, meal). Duraklat, durdur, hız ve "buradan oku" seçenekleri vardır. Arapça okuma yalnızca cihazda Arapça ses varsa çalışır.
 - **Çevrimdışı ve kurulabilir:** İlk açılıştan sonra internet gerekmez.
 
@@ -58,7 +58,7 @@ Sonra tarayıcıda `http://localhost:8000` adresini açın.
 Meal verisini veya sayfayı değiştirirseniz `sw.js` dosyasının ilk satırlarındaki sürüm numarasını artırın:
 
 ```js
-var V = "meal-arama-v2";   // örn. "meal-arama-v3"
+var V = "meal-arama-v3";   // örn. "meal-arama-v3"
 ```
 
 Artırmazsanız telefonlar eski sürümü göstermeye devam edebilir.
