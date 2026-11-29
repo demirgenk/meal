@@ -94,6 +94,7 @@ mark{background:var(--mark);color:var(--mark-fg);border-radius:2px;padding:0 1px
 .tts button:first-child{background:var(--accent);color:var(--accent-fg)}
 .tts .note{margin:0}
 .v .n .play{font:inherit;font-size:.8rem;margin-top:4px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--accent);cursor:pointer}
+.v.ctx{border-left:3px solid var(--line);padding-left:6px}
 .v.reading{background:var(--soft);box-shadow:-3px 0 0 var(--accent)}
 @media (max-width:520px){h1{font-size:1.6rem}.v{grid-template-columns:3.4rem minmax(0,1fr)}.cand{grid-template-columns:auto 4.2rem minmax(0,1fr)}}
 
@@ -452,7 +453,7 @@ function render0(){
   var mb=$("more");if(mb)mb.addEventListener("click",function(){st.limit+=300;render()});}
 
 
-var APP_VER="1.5";$("ver").textContent="v"+APP_VER;
+var APP_VER="1.6";$("ver").textContent="v"+APP_VER;
 /* ---------- Tema ve süzgeç düğmeleri ---------- */
 var THEMES=[["acik","Açık","#f6f4ef","#1f5f5b"],["koyu","Koyu","#14191b","#6fc2ba"],["sepya","Sepya","#f1e4c8","#8a4b1f"],["gece","Gece mavisi","#0e1526","#7aa7ff"],["orman","Orman","#0f1f17","#7fd19a"],["kontrast","Yüksek kontrast","#000000","#ffd400"],["lavanta","Lavanta","#f3f0fa","#5b3fa6"]];
 function curTheme(){return document.documentElement.getAttribute("data-theme")||"";}
@@ -476,8 +477,11 @@ drawThemes();setThemeMeta(curTheme());
 
 /* ---------- Konu / soru araması (yapay zekâsız: BM25 + ilgili kelime listesi) ---------- */
 var STOP={};("ne nasil nedir neden nicin niye hangi kim kimler kimin nelerdir var yok mi mu midir mudur olur olurken olarak olan icin ile ve veya ya bir bu su o da de ki gibi en cok daha hakkinda konusunda ilgili dair anlat soyle bilgi ayet ayetler kuran mealde gecer gecen nerede ise ama fakat ben sen biz siz onlar bana").split(" ").forEach(function(w){STOP[w]=1});
+var STOPP=["biri","kimdir","kimler","nasil","nedir","nelerdir","ozellik","vasif","hangi","niteli","anlat","aciklay","hakkinda","midir","mudur"];
+function isStop(w){if(STOP[w])return true;for(var i=0;i<STOPP.length;i++)if(w.indexOf(STOPP[i])===0)return true;return false;}
 var LEX=[
 "olum,ecel,vefat,ruh,canin,cani$,canlar,olme,olurken,oldugu|olum,olmek,olen,ecel,vefat,ruh,melek,canin,canla,boga,dirilt,elci",
+"munafik,nifak|munafik,nifak,aldat,riya,uste,yemin,gizli,hasta",
 "ahiret,kiyamet,mahser,dirilis,hesap|ahiret,kiyam,hesap,dirilt,mahser,sur,huzur,mizan",
 "cennet,cehennem,azap|cenne,cehen,azap,ates,nimet,mukafat",
 "sabir,sabr|sabir,sabre,sebat,dayan",
@@ -524,7 +528,7 @@ function docKeys(qk){var T=buildTI();if(qk.length>=5)return T.df[qk]?[qk]:[];
   return T.keys.filter(function(k){return k.indexOf(qk)===0});}
 function topicSearch(q,extra){
   var T=buildTI(),N=V.length,nq=norm(q).s.trim(),toks=nq?nq.split(" "):[],used=[],dropped=[];
-  toks.forEach(function(w){if(STOP[w]||w.length<2)dropped.push(w);else used.push(w)});
+  toks.forEach(function(w){if(isStop(w)||w.length<2)dropped.push(w);else used.push(w)});
   if(!used.length)used=toks.filter(function(w){return w.length>=2});
   var terms={},exps=[];
   var rare=used.filter(function(w){var k=kk(w),d=T.df[k]||0;if(k.length<5){d=0;docKeys(k).forEach(function(x){d=Math.max(d,T.df[x])});}return d<N*0.06;});
@@ -533,7 +537,7 @@ function topicSearch(q,extra){
     for(var a=0;a<used.length&&!hit;a++)for(var b=0;b<g.t.length;b++){var t=g.t[b],ex=t.slice(-1)==="$";
       if(ex?used[a]===t.slice(0,-1):used[a].indexOf(t)===0){hit=used[a];break;}}
     if(hit){var add=[];g.e.forEach(function(e){var k=kk(e);if(!(k in terms)){terms[k]=0.8;add.push(e)}});if(add.length)exps.push({w:hit,list:add});}});
-  (extra||[]).forEach(function(w){w=norm(w).s.trim();if(w.length<2||STOP[w])return;var k=kk(w);if(!(k in terms)){terms[k]=0.8;}});
+  (extra||[]).forEach(function(w){w=norm(w).s.trim();if(w.length<2||isStop(w))return;var k=kk(w);if(!(k in terms)){terms[k]=0.8;}});
   var plan=[],keyset={};
   Object.keys(terms).forEach(function(qk){var wt=terms[qk];docKeys(qk).forEach(function(dk){plan.push([dk,wt,qk]);keyset[dk]=1});});
   var origK={};used.forEach(function(w){origK[kk(w)]=1});
@@ -547,10 +551,26 @@ function topicSearch(q,extra){
       sc+=plan[p][1]*idf*tf*2.5/(tf+1.5*(.25+.75*d.len/T.avg));
       if(plan[p][1]>=0.5)seen[plan[p][2]]=1;}
     if(sc>0){var nseen=Object.keys(seen).length;res.push({v:v,sc:sc*(1+.45*Math.max(0,nseen-1)),r:[]});}}
+  /* bağlam: bulunan ayetin komşuları da ilgili sayılır (anlatım çoğu zaman "onlar" diyerek birkaç ayet sürer) */
+  var direct={};res.forEach(function(x){direct[x.v.s+":"+x.v.n]=x});
+  var vidx={};for(var q2=0;q2<N;q2++)vidx[V[q2].s+":"+V[q2].n]=V[q2];
+  var extra={};
+  res.forEach(function(x){[[-2,.2],[-1,.35],[1,.35],[2,.2]].forEach(function(d){
+    var nb=vidx[x.v.s+":"+(x.v.n+d[0])];if(!nb)return;
+    if(st.sure&&String(nb.s)!==st.sure)return;if(st.yer&&byNo[nb.s].yer!==st.yer)return;
+    var id=nb.s+":"+nb.n;if(direct[id])return;var add=x.sc*d[1];
+    if(extra[id])extra[id].sc+=add;else extra[id]={v:nb,sc:add,r:[],ctx:true};});});
+  Object.keys(extra).forEach(function(id){res.push(extra[id])});
   res.sort(function(a,b){return b.sc-a.sc});
   var top=res.length?res[0].sc:0;
+  /* kavram bir sure adıyla eşleşiyorsa (münafık → Münâfikûn) o sure öne çıkar */
+  var sureHit={};S.forEach(function(s){var nn=norm(s.ad).s.replace(/ /g,"");used.forEach(function(w){if(w.length>=4&&nn.indexOf(w)===0)sureHit[s.no]=s.ad;});});
+  if(Object.keys(sureHit).length&&top){var have={};res.forEach(function(x){have[x.v.s+":"+x.v.n]=x});
+    V.forEach(function(v){if(!sureHit[v.s])return;if(st.sure&&String(v.s)!==st.sure)return;if(st.yer&&byNo[v.s].yer!==st.yer)return;
+      var id=v.s+":"+v.n,x=have[id],sc=top*0.6;if(x){if(x.sc<sc)x.sc=sc;}else res.push({v:v,sc:sc,r:[],ctx:true});});
+    res.sort(function(a,b){return b.sc-a.sc});}
   res=res.filter(function(x){return x.sc>=top*0.12});
-  return {res:res,used:used,dropped:dropped,exps:exps,keyset:keyset,found:res.length};}
+  return {res:res,used:used,dropped:dropped,exps:exps,keyset:keyset,found:res.length,sureHit:sureHit};}
 function markTopic(x,keyset){var re=/\S+/g,m,ns=x.v.ns,r=[];
   while((m=re.exec(ns))){if(keyset[kk(m[0])]&&m[0].length>=2)r.push([x.v.ix[m.index],x.v.ix[m.index+m[0].length-1]+1]);}
   x.r=r;}
@@ -568,6 +588,8 @@ function renderTopic(){
   li+='<li>Aranan kelimeler (ek ve çekimler dikkate alınarak): <b>'+esc(r.used.join(", "))+'</b></li>';
   r.exps.forEach(function(e){li+='<li>«'+esc(e.w)+'» konusuyla ilişkili eklenen kelimeler: '+esc(e.list.join(", "))+'</li>';});
   if(st.extraQ===q.trim()&&st.extra&&st.extra.length)li+='<li>Yapay zekânın önerdiği ek arama kelimeleri: <b>'+esc(st.extra.join(", "))+'</b></li>';
+  Object.keys(r.sureHit||{}).forEach(function(n){li+='<li>Kavram bir sure adıyla eşleşti: '+esc(r.sureHit[n])+' suresi öne çıkarıldı.</li>'});
+  li+='<li>Bulunan ayetlerin komşu ayetleri de ilgili sayıldı (anlatım genellikle birkaç ayet sürer). Komşu ayetler soluk çizgiyle işaretlidir.</li>';
   li+='<li>Ayetler, kelimelerin nadirliğine ve ayette kaç kez geçtiğine göre puanlandı. En yüksek puanlı '+top.length+' ayet gösteriliyor (toplam '+r.found+' ilgili ayet).</li>';
   log.innerHTML='<div class="log"><h3>Yapılan aramalar</h3><ol>'+li+'</ol></div>';
   if(!top.length){status.textContent="";chips.innerHTML="";out.innerHTML='<div class="empty">İlgili ayet bulunamadı. Soruyu daha kısa veya farklı kelimelerle yazın.</div>';return;}
@@ -580,7 +602,7 @@ function renderTopic(){
   ids.forEach(function(s){var sr=byNo[s];
     html+='<section class="group" id="g'+s+'"><div class="ghead"><h2>'+s+'. '+esc(sr.ad)+'</h2><span class="meta">Nüzul sırası '+sr.nuzul+' · '+(sr.yer||"—")+' · '+sr.ayet+' ayet · '+groups[s].length+' sonuç</span></div>';
     groups[s].forEach(function(x){var v=x.v,miss=v.t.indexOf("(Bu ayet kaynak PDF")===0;
-      html+='<div class="v"><div class="n">'+s+':'+v.n+(v.e>v.n?'–'+v.e:'')+'<br><button class="play" type="button" aria-label="Buradan oku" hidden>▶</button></div><div class="t'+(miss?' miss':'')+'">'+hl(v.t,x.r)+'</div></div>';});
+      html+='<div class="v'+(x.ctx?' ctx':'')+'"><div class="n">'+s+':'+v.n+(v.e>v.n?'–'+v.e:'')+'<br><button class="play" type="button" aria-label="Buradan oku" hidden>▶</button></div><div class="t'+(miss?' miss':'')+'">'+hl(v.t,x.r)+'</div></div>';});
     html+='</section>';});
   if(r.found>top.length)html+='<button class="more" id="more">Daha fazla göster ('+(r.found-top.length)+' ayet daha)</button>';
   out.innerHTML=html;
@@ -597,7 +619,7 @@ function aiDefaults(){var g=$("aiP").value==="gemini";$("aiBL").hidden=g;
 function aiSave(){try{if($("aiR").checked)localStorage.setItem(AIK,JSON.stringify({p:$("aiP").value,k:$("aiK").value,m:$("aiM").value,b:$("aiB").value}));else localStorage.removeItem(AIK);}catch(e){}}
 $("aiP").addEventListener("change",function(){$("aiM").value="";aiDefaults();});
 var SYS="Sen bir Kur'ân meali arama yardımcısısın. Yalnızca aşağıda verilen meal ayetlerine dayanarak Türkçe cevap ver. Önce sorunun kısa bir cevabını yaz, sonra ayetleri konuya göre kısa başlıklar altında grupla. Her iddianın sonunda dayandığın ayeti [sure:ayet] biçiminde belirt ve ayetin anlamını kendi cümlelerinle, gerekirse kısa bir alıntıyla aktar. Soruyla ilgisi olmayan ayetleri kullanma. Ayetlerde olmayan bilgiyi ekleme; tefsir, hadis veya fıkıh bilgisi katma, fetva verme, kendi yorumunu yapma. Ayetler soruyu tam cevaplamıyorsa bunu açıkça söyle. Meal metnindeki köşeli parantezli açıklamalar yayıncıya aittir, ayet değildir; kullanırsan öyle belirt. Cevabın sonuna şu notu ekle: «Bu cevap yalnızca mealdeki ayetlere dayanır; tefsir veya fetva değildir.»";
-var SYS1="Kullanıcının sorusunu Türkçe bir Kur'ân mealinde aramak için anahtar kelimeler üret. Meal metninde gerçekten geçebilecek 10 ile 20 kelime ver: sorunun ana kavramı, eş ve yakın anlamlıları, ilgili fiil ve isimler, meallerde kullanılan karşılıkları (örneğin «can alınması» için: vefat, ölüm, melek, ruh, can, ecel, boğaza dayanmak, canını almak). Yalnızca JSON dizisi döndür, başka hiçbir şey yazma. Örnek: [\"vefat\",\"ölüm\",\"melek\"]";
+var SYS1="Kullanıcının sorusunu Türkçe bir Kur'ân mealinde aramak için anahtar kelimeler üret. Meal metninde gerçekten geçebilecek 10 ile 20 kelime ver: sorunun ana kavramı, eş ve yakın anlamlıları, ilgili fiil ve isimler, meallerde kullanılan karşılıkları (örneğin «can alınması» için: vefat, ölüm, melek, ruh, can, ecel, boğaza dayanmak, canını almak). Soru bir kişi veya kavramın nasıl biri olduğunu soruyorsa (örneğin «münafık nasıl biridir») yalnızca adını değil, meallerde o kişiyi anlatırken kullanılan özellik ve davranış ifadelerini de ekle (örneğin: yalan yere yemin, aldatmaya çalışmak, namaza üşenerek kalkmak, kalplerinde hastalık, inandık derler). Yalnızca JSON dizisi döndür, başka hiçbir şey yazma. Örnek: [\"vefat\",\"ölüm\",\"melek\"]";
 var GBASE="https://generativelanguage.googleapis.com/v1beta/";
 function readRes(r,prov){return r.text().then(function(t){var j;try{j=JSON.parse(t)}catch(e){}
   if(!r.ok){var er=new Error("HTTP "+r.status+" "+((j&&j.error&&(j.error.message||j.error))||t).toString().slice(0,300));er.status=r.status;throw er;}
