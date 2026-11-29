@@ -86,6 +86,12 @@ mark{background:var(--mark);color:var(--mark-fg);border-radius:2px;padding:0 1px
 .aiRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px;margin-top:8px}
 .aiRow label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--muted);min-width:0}
 .aiRow input[type=text],.aiRow input[type=password]{font:inherit;font-size:.9rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);min-width:0}
+.aiRow label.wide{grid-column:1/-1}
+.keyrow{display:flex;gap:6px}.keyrow input{flex:1;min-width:0}
+.aiRow input[type=text],.aiRow input[type=password],.aiRow select{font:inherit;font-size:.9rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);min-width:0;width:100%}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+details.adv{margin-top:6px}details.adv summary{cursor:pointer;font-size:.82rem;color:var(--muted);font-weight:500}
+.aiok{color:var(--accent)}.aierr{color:#c0392b}
 .aiRow label.chk{flex-direction:row;align-items:center;color:var(--fg)}
 .aians{white-space:pre-wrap;margin-top:12px;max-width:68ch;font-family:var(--display);font-size:1.05rem}
 #aiOut{margin-top:8px}
@@ -186,13 +192,49 @@ body{font-size:14.5px}
   <div id="topicPanel" hidden>
     <div id="tLog"></div>
     <details class="ai" id="ai" open><summary>Yapay zekâ ile cevapla (kendi API anahtarınızla)</summary>
-      <p class="note">Kendi API anahtarınızı girin. Anahtar yalnızca sizin tarayıcınızda durur ve doğrudan seçtiğiniz sağlayıcıya gönderilir. Soru ve bulunan ayetler o sağlayıcıya iletilir. Ücretsiz kotalar sağlayıcıya göre değişir ve değişebilir.</p>
+      <p class="note">Kendi API anahtarınızı girin (Gemini, OpenAI, Claude, Groq, OpenRouter ve diğerleri). Anahtar yalnızca sizin tarayıcınızda durur ve doğrudan seçtiğiniz sağlayıcıya gönderilir. Soru ve bulunan ayetler o sağlayıcıya iletilir. Ücretsiz kotalar sağlayıcıya göre değişir ve değişebilir.</p>
       <div class="aiRow">
-        <label>Sağlayıcı <select id="aiP"><option value="gemini">Google Gemini</option><option value="oai">OpenAI uyumlu (Groq, OpenRouter…)</option></select></label>
-        <label>Model <input id="aiM" type="text" autocomplete="off"></label>
-        <label id="aiBL" hidden>Adres <input id="aiB" type="text" autocomplete="off"></label>
-        <label>API anahtarı <input id="aiK" type="password" autocomplete="off"></label>
+        <label class="wide">API anahtarı
+          <span class="keyrow"><input id="aiK" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Anahtarı buraya yapıştırın"><button type="button" class="ibtn" id="aiShow">Göster</button></span>
+        </label>
+        <label>Sağlayıcı
+          <select id="aiP">
+            <option value="auto">Otomatik algıla (anahtardan)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic (Claude)</option>
+            <option value="groq">Groq</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="mistral">Mistral</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="xai">xAI (Grok)</option>
+            <option value="together">Together AI</option>
+            <option value="ollama">Ollama (bu bilgisayarda)</option>
+            <option value="custom">Başka / özel (OpenAI uyumlu adres)</option>
+          </select>
+        </label>
+        <label>Model
+          <span class="keyrow"><input id="aiM" type="text" list="aiModels" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="ibtn" id="aiList">Getir</button></span>
+          <datalist id="aiModels"></datalist>
+        </label>
+        <label class="wide">Adres (API base URL)
+          <input id="aiB" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
+        </label>
+      </div>
+      <p class="note" id="aiHint"></p>
+      <details class="adv"><summary>Gelişmiş (anahtar kabul edilmiyorsa)</summary>
+        <div class="aiRow">
+          <label>API biçimi
+            <select id="aiF"><option value="">Sağlayıcıya göre</option><option value="openai">OpenAI uyumlu (/chat/completions)</option><option value="gemini">Gemini (generateContent)</option><option value="anthropic">Anthropic (/messages)</option></select>
+          </label>
+          <label>Anahtarın gönderilişi
+            <select id="aiA"><option value="">Sağlayıcıya göre</option><option value="bearer">Authorization: Bearer</option><option value="x-api-key">x-api-key başlığı</option><option value="x-goog-api-key">x-goog-api-key başlığı</option><option value="api-key">api-key başlığı</option><option value="query">Adreste ?key=</option><option value="none">Anahtarsız</option></select>
+          </label>
+        </div>
+      </details>
+      <div class="aiRow">
         <label class="chk"><input type="checkbox" id="aiR"> Bu cihazda hatırla</label>
+        <span class="btnrow"><button type="button" class="ibtn" id="aiTest">Bağlantıyı dene</button><button type="button" class="ibtn" id="aiClear">Anahtarı sil</button></span>
       </div>
       <button id="aiGo" type="button" class="more" style="margin:10px 0 0">Soruyu cevapla</button>
       <div id="aiOut" aria-live="polite"></div>
@@ -453,7 +495,7 @@ function render0(){
   var mb=$("more");if(mb)mb.addEventListener("click",function(){st.limit+=300;render()});}
 
 
-var APP_VER="1.6";$("ver").textContent="v"+APP_VER;
+var APP_VER="1.7";$("ver").textContent="v"+APP_VER;
 /* ---------- Tema ve süzgeç düğmeleri ---------- */
 var THEMES=[["acik","Açık","#f6f4ef","#1f5f5b"],["koyu","Koyu","#14191b","#6fc2ba"],["sepya","Sepya","#f1e4c8","#8a4b1f"],["gece","Gece mavisi","#0e1526","#7aa7ff"],["orman","Orman","#0f1f17","#7fd19a"],["kontrast","Yüksek kontrast","#000000","#ffd400"],["lavanta","Lavanta","#f3f0fa","#5b3fa6"]];
 function curTheme(){return document.documentElement.getAttribute("data-theme")||"";}
@@ -612,48 +654,131 @@ $("out").addEventListener("click",function(e){var b=e.target.closest("[data-ex]"
 
 /* ---------- İsteğe bağlı: kullanıcının kendi API anahtarıyla özet ---------- */
 var AIK="meal.ai";
-function aiLoad(){try{var o=JSON.parse(localStorage.getItem(AIK)||"null");if(o){$("aiP").value=o.p||"gemini";$("aiK").value=o.k||"";$("aiM").value=o.m||"";$("aiB").value=o.b||"";$("aiR").checked=true;}}catch(e){}aiDefaults();}
-function aiDefaults(){var g=$("aiP").value==="gemini";$("aiBL").hidden=g;
-  if(!$("aiM").value)$("aiM").placeholder=g?"gemini-3.8-flash":"llama-3.3-70b-versatile";
-  if(!$("aiB").value)$("aiB").placeholder="https://api.groq.com/openai/v1";}
-function aiSave(){try{if($("aiR").checked)localStorage.setItem(AIK,JSON.stringify({p:$("aiP").value,k:$("aiK").value,m:$("aiM").value,b:$("aiB").value}));else localStorage.removeItem(AIK);}catch(e){}}
-$("aiP").addEventListener("change",function(){$("aiM").value="";aiDefaults();});
+var GB="https://generativelanguage.googleapis.com/v1beta";
+var PR={
+ gemini:{n:"Google Gemini",fmt:"gemini",base:GB,model:"gemini-3.8-flash",auth:"x-goog-api-key"},
+ openai:{n:"OpenAI",fmt:"openai",base:"https://api.openai.com/v1",model:"",auth:"bearer"},
+ anthropic:{n:"Anthropic",fmt:"anthropic",base:"https://api.anthropic.com/v1",model:"",auth:"x-api-key"},
+ groq:{n:"Groq",fmt:"openai",base:"https://api.groq.com/openai/v1",model:"llama-3.3-70b-versatile",auth:"bearer"},
+ openrouter:{n:"OpenRouter",fmt:"openai",base:"https://openrouter.ai/api/v1",model:"",auth:"bearer"},
+ mistral:{n:"Mistral",fmt:"openai",base:"https://api.mistral.ai/v1",model:"",auth:"bearer"},
+ deepseek:{n:"DeepSeek",fmt:"openai",base:"https://api.deepseek.com/v1",model:"",auth:"bearer"},
+ xai:{n:"xAI",fmt:"openai",base:"https://api.x.ai/v1",model:"",auth:"bearer"},
+ together:{n:"Together AI",fmt:"openai",base:"https://api.together.xyz/v1",model:"",auth:"bearer"},
+ ollama:{n:"Ollama",fmt:"openai",base:"http://localhost:11434/v1",model:"",auth:"none"},
+ custom:{n:"Özel",fmt:"openai",base:"",model:"",auth:"bearer"}};
+function aiKey(){return $("aiK").value.trim().replace(/^["'`“”]+|["'`“”]+$/g,"").replace(/^(authorization:\s*)?bearer\s+/i,"").replace(/\s+/g,"");}
+function detectProv(k){if(!k)return "";
+  if(/^AIza/.test(k))return "gemini";if(/^sk-ant-/.test(k))return "anthropic";if(/^gsk_/.test(k))return "groq";
+  if(/^sk-or-/.test(k))return "openrouter";if(/^xai-/.test(k))return "xai";if(/^sk-/.test(k))return "openai";return "";}
+function aiPid(){var p=$("aiP").value;return p==="auto"?detectProv(aiKey()):p;}
+function aiUi(){var pid=aiPid(),pr=PR[pid],auto=$("aiP").value==="auto",k=aiKey(),h=$("aiHint");
+  $("aiB").placeholder=pr?(pr.base||"https://.../v1"):"Sağlayıcıya göre";
+  $("aiM").placeholder=pr?(pr.model||"“Getir” ile listeden seçin"):"“Getir” ile listeden seçin";
+  var msg="";
+  if(auto){msg=pr?'<span class="aiok">Anahtardan algılanan sağlayıcı: <b>'+pr.n+'</b>.</span>'+(pid==="openai"&&/^sk-/.test(k)?' "sk-" ile başlayan anahtarlar DeepSeek, Moonshot gibi başka servislerden de olabilir; çalışmazsa yukarıdan sağlayıcıyı seçin veya "Başka / özel"e adres girin.':''):(k?'Sağlayıcı anahtardan anlaşılamadı. Yukarıdan sağlayıcıyı seçin, bilinmiyorsa "Başka / özel"i seçip servisin API adresini girin.':'Anahtarı yapıştırın, sağlayıcı otomatik algılanır.');}
+  else if(pid==="custom")msg='Servisin OpenAI uyumlu API adresini girin (genellikle .../v1 ile biter). Adres, servisin belgelerinde "base URL" olarak geçer.';
+  else if(pid==="ollama")msg='Ollama kendi bilgisayarınızda çalışıyorsa ve tarayıcıdan erişime izin verdiyseniz (OLLAMA_ORIGINS) kullanılabilir. Anahtar gerekmez.';
+  h.innerHTML=msg;}
+function aiCfg(){var key=aiKey(),pid=aiPid(),pr=PR[pid];
+  if(!pr)return {err:"Sağlayıcıyı seçin (anahtardan otomatik anlaşılamadı). Bilinmiyorsa “Başka / özel”i seçip adres girin."};
+  var fmt=$("aiF").value||pr.fmt,auth=$("aiA").value||(pr.fmt===fmt?pr.auth:(fmt==="gemini"?"x-goog-api-key":fmt==="anthropic"?"x-api-key":"bearer"));
+  var base=($("aiB").value.trim()||pr.base).replace(/\/+$/,"");
+  if(!base)return {err:"Adres (API base URL) girin."};
+  if(!/^https?:\/\//i.test(base))return {err:"Adres http:// veya https:// ile başlamalı."};
+  var typed=$("aiM").value.trim(),model=typed||pr.model;
+  if(!model)return {err:"Model adı girin. Yanındaki “Getir” düğmesi anahtarınızla kullanılabilir modelleri listeler."};
+  if(!key&&auth!=="none"&&pid!=="ollama")return {err:"API anahtarını girin."};
+  if(pid==="ollama")auth="none";
+  return {pid:pid,fmt:fmt,auth:auth,base:base,model:model,typed:!!typed,key:key};}
+function aiLoad(){try{var o=JSON.parse(localStorage.getItem(AIK)||"null");if(o){
+  var p=o.p==="oai"?"custom":(o.p||"auto");$("aiP").value=$("aiP").querySelector('option[value="'+p+'"]')?p:"auto";
+  $("aiK").value=o.k||"";$("aiM").value=o.m||"";$("aiB").value=o.b||(o.p==="oai"?"https://api.groq.com/openai/v1":"");$("aiF").value=o.f||"";$("aiA").value=o.a||"";$("aiR").checked=true;}}catch(e){}aiUi();}
+function aiSave(){try{if($("aiR").checked)localStorage.setItem(AIK,JSON.stringify({p:$("aiP").value,k:$("aiK").value,m:$("aiM").value,b:$("aiB").value,f:$("aiF").value,a:$("aiA").value}));else localStorage.removeItem(AIK);}catch(e){}}
+$("aiP").addEventListener("change",function(){$("aiM").value="";$("aiB").value="";$("aiModels").innerHTML="";st.gemModel=null;aiUi();});
+$("aiK").addEventListener("input",aiUi);
+$("aiShow").addEventListener("click",function(){var k=$("aiK");k.type=k.type==="password"?"text":"password";this.textContent=k.type==="password"?"Göster":"Gizle";});
+$("aiClear").addEventListener("click",function(){$("aiK").value="";try{localStorage.removeItem(AIK)}catch(e){}$("aiR").checked=false;$("aiOut").textContent="Kayıtlı anahtar silindi.";aiUi();});
 var SYS="Sen bir Kur'ân meali arama yardımcısısın. Yalnızca aşağıda verilen meal ayetlerine dayanarak Türkçe cevap ver. Önce sorunun kısa bir cevabını yaz, sonra ayetleri konuya göre kısa başlıklar altında grupla. Her iddianın sonunda dayandığın ayeti [sure:ayet] biçiminde belirt ve ayetin anlamını kendi cümlelerinle, gerekirse kısa bir alıntıyla aktar. Soruyla ilgisi olmayan ayetleri kullanma. Ayetlerde olmayan bilgiyi ekleme; tefsir, hadis veya fıkıh bilgisi katma, fetva verme, kendi yorumunu yapma. Ayetler soruyu tam cevaplamıyorsa bunu açıkça söyle. Meal metnindeki köşeli parantezli açıklamalar yayıncıya aittir, ayet değildir; kullanırsan öyle belirt. Cevabın sonuna şu notu ekle: «Bu cevap yalnızca mealdeki ayetlere dayanır; tefsir veya fetva değildir.»";
 var SYS1="Kullanıcının sorusunu Türkçe bir Kur'ân mealinde aramak için anahtar kelimeler üret. Meal metninde gerçekten geçebilecek 10 ile 20 kelime ver: sorunun ana kavramı, eş ve yakın anlamlıları, ilgili fiil ve isimler, meallerde kullanılan karşılıkları (örneğin «can alınması» için: vefat, ölüm, melek, ruh, can, ecel, boğaza dayanmak, canını almak). Soru bir kişi veya kavramın nasıl biri olduğunu soruyorsa (örneğin «münafık nasıl biridir») yalnızca adını değil, meallerde o kişiyi anlatırken kullanılan özellik ve davranış ifadelerini de ekle (örneğin: yalan yere yemin, aldatmaya çalışmak, namaza üşenerek kalkmak, kalplerinde hastalık, inandık derler). Yalnızca JSON dizisi döndür, başka hiçbir şey yazma. Örnek: [\"vefat\",\"ölüm\",\"melek\"]";
-var GBASE="https://generativelanguage.googleapis.com/v1beta/";
-function readRes(r,prov){return r.text().then(function(t){var j;try{j=JSON.parse(t)}catch(e){}
-  if(!r.ok){var er=new Error("HTTP "+r.status+" "+((j&&j.error&&(j.error.message||j.error))||t).toString().slice(0,300));er.status=r.status;throw er;}
-  return prov==="gemini"?((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(function(p){return p.text||""}).join(""):(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";});}
-function gemCall(model,sys,user,k){return fetch(GBASE+"models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},
+function aiHeaders(c,extra){var h=extra||{},a=c.auth;
+  if(a==="bearer")h["Authorization"]="Bearer "+c.key;else if(a==="x-api-key")h["x-api-key"]=c.key;
+  else if(a==="x-goog-api-key")h["x-goog-api-key"]=c.key;else if(a==="api-key")h["api-key"]=c.key;return h;}
+function aiUrl(c,u){return c.auth==="query"?u+(u.indexOf("?")<0?"?":"&")+"key="+encodeURIComponent(c.key):u;}
+function aiErr(e){var m=e&&e.message?e.message:String(e);
+  if(e&&e.status===401||e&&e.status===403)return m+" — Anahtar geçersiz olabilir veya yanlış sağlayıcı/adres seçili. Sağlayıcıyı kendiniz seçmeyi, “Gelişmiş”ten anahtarın gönderiliş biçimini değiştirmeyi deneyin.";
+  if(e&&e.status===404)return m+" — Model adı veya adres yanlış olabilir. “Getir” ile modelleri listeleyin.";
+  if(e&&e.status===429)return m+" — Kota doldu veya çok hızlı istek. Biraz bekleyip yeniden deneyin.";
+  if(e instanceof TypeError||/failed to fetch|load failed|networkerror/i.test(m))return "Adrese ulaşılamadı. İnternet bağlantısını ve adresi kontrol edin. Bazı servisler tarayıcıdan doğrudan erişime (CORS) izin vermez; o zaman başka bir sağlayıcı deneyin.";
+  return m;}
+function readRes(r,fmt){return r.text().then(function(t){var j;try{j=JSON.parse(t)}catch(e){}
+  if(!r.ok){var er=new Error("HTTP "+r.status+" "+((j&&j.error&&(j.error.message||j.error))||(j&&j.message)||t).toString().slice(0,300));er.status=r.status;throw er;}
+  if(!j)throw new Error("Servis JSON olmayan bir cevap döndürdü (adres yanlış olabilir): "+t.slice(0,120));
+  if(fmt==="gemini")return((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(function(p){return p.text||""}).join("");
+  if(fmt==="anthropic")return(j.content||[]).map(function(p){return p.text||""}).join("");
+  return(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";});}
+function gemCall(c,model,sys,user){return fetch(aiUrl(c,c.base+"/models/"+encodeURIComponent(model)+":generateContent"),{method:"POST",headers:aiHeaders(c,{"Content-Type":"application/json"}),
   body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:"user",parts:[{text:user}]}],generationConfig:{temperature:0.2}})}).then(function(r){return readRes(r,"gemini")});}
-function gemLatest(k){return fetch(GBASE+"models?pageSize=200",{headers:{"x-goog-api-key":k}}).then(function(r){return r.json()}).then(function(j){
-  var c=((j&&j.models)||[]).filter(function(m){return /\/gemini-[\d.]+-flash$/.test(m.name)&&(m.supportedGenerationMethods||[]).indexOf("generateContent")>=0}).map(function(m){return m.name.replace("models/","")});
-  c.sort(function(a,b){return parseFloat(b.match(/[\d.]+/)[0])-parseFloat(a.match(/[\d.]+/)[0])});return c[0]||null;});}
-function llm(sys,user){
-  var k=$("aiK").value.trim(),prov=$("aiP").value,typed=$("aiM").value.trim(),model=typed||$("aiM").placeholder;
-  if(prov==="gemini"){
-    var m0=st.gemModel&&!typed?st.gemModel:model;
-    return gemCall(m0,sys,user,k).catch(function(e){
-      if(e.status!==404||typed)throw e;
-      return gemLatest(k).then(function(m){if(!m||m===m0)throw e;st.gemModel=m;$("aiOut").textContent="Model güncellendi: "+m+". Cevap hazırlanıyor…";return gemCall(m,sys,user,k);});});}
-  var base=($("aiB").value.trim()||$("aiB").placeholder).replace(/\/+$/,"");
-  return fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+k},
-    body:JSON.stringify({model:model,temperature:0.2,messages:[{role:"system",content:sys},{role:"user",content:user}]})}).then(function(r){return readRes(r,"oai")});}
+function listModels(c){
+  var u=c.fmt==="gemini"?c.base+"/models?pageSize=200":c.base+"/models",h=c.fmt==="anthropic"?aiHeaders(c,{"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}):aiHeaders(c,{});
+  return fetch(aiUrl(c,u),{headers:h}).then(function(r){return r.text().then(function(t){var j;try{j=JSON.parse(t)}catch(e){}
+    if(!r.ok){var er=new Error("HTTP "+r.status+" "+((j&&j.error&&(j.error.message||j.error))||t).toString().slice(0,200));er.status=r.status;throw er;}
+    var L=[];if(c.fmt==="gemini")L=((j&&j.models)||[]).filter(function(m){return(m.supportedGenerationMethods||[]).indexOf("generateContent")>=0}).map(function(m){return m.name.replace("models/","")});
+    else L=((j&&(j.data||j.models))||[]).map(function(m){return m.id||m.name}).filter(Boolean);
+    return L;})});}
+function gemLatest(c){return listModels(c).then(function(L){var f=L.filter(function(n){return/^gemini-[\d.]+-flash$/.test(n)});
+  f.sort(function(a,b){return parseFloat(b.match(/[\d.]+/)[0])-parseFloat(a.match(/[\d.]+/)[0])});return f[0]||null;});}
+function llm(sys,user,c){
+  if(c.fmt==="gemini"){
+    var m0=st.gemModel&&!c.typed?st.gemModel:c.model;
+    return gemCall(c,m0,sys,user).catch(function(e){
+      if(e.status!==404||c.typed)throw e;
+      return gemLatest(c).then(function(m){if(!m||m===m0)throw e;st.gemModel=m;$("aiOut").textContent="Model güncellendi: "+m+". Cevap hazırlanıyor…";return gemCall(c,m,sys,user);});});}
+  if(c.fmt==="anthropic")return fetch(aiUrl(c,c.base+"/messages"),{method:"POST",headers:aiHeaders(c,{"Content-Type":"application/json","anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}),
+    body:JSON.stringify({model:c.model,max_tokens:4096,temperature:0.2,system:sys,messages:[{role:"user",content:user}]})}).then(function(r){return readRes(r,"anthropic")});
+  return fetch(aiUrl(c,c.base+"/chat/completions"),{method:"POST",headers:aiHeaders(c,{"Content-Type":"application/json"}),
+    body:JSON.stringify({model:c.model,temperature:0.2,messages:[{role:"system",content:sys},{role:"user",content:user}]})}).then(function(r){return readRes(r,"openai")});}
+$("aiList").addEventListener("click",function(){var c=aiCfg(),o=$("aiOut");
+  if(c.err&&!/Model adı/.test(c.err)){o.textContent=c.err;return;}
+  if(c.err){c=aiCfg2();if(!c){o.textContent="Önce anahtarı girin.";return;}}
+  o.textContent="Modeller getiriliyor…";
+  listModels(c).then(function(L){$("aiModels").innerHTML=L.map(function(n){return '<option value="'+esc(n)+'">'}).join("");
+    o.textContent=L.length?L.length+" model bulundu. Model alanına dokunup listeden seçin"+(L.length?" (örn. "+L.slice(0,3).join(", ")+").":"."):"Liste boş geldi; model adını elle yazın.";})
+  .catch(function(e){o.textContent="Hata: "+aiErr(e);});});
+function aiCfg2(){var key=aiKey(),pid=aiPid(),pr=PR[pid];if(!pr)return null;
+  var fmt=$("aiF").value||pr.fmt,auth=$("aiA").value||(pr.fmt===fmt?pr.auth:(fmt==="gemini"?"x-goog-api-key":fmt==="anthropic"?"x-api-key":"bearer"));
+  var base=($("aiB").value.trim()||pr.base).replace(/\/+$/,"");if(!base||(!key&&auth!=="none"&&pid!=="ollama"))return null;
+  return {pid:pid,fmt:fmt,auth:pid==="ollama"?"none":auth,base:base,model:"",typed:false,key:key};}
+function pickModel(c,L){var pick=function(re){for(var i=0;i<L.length;i++)if(re.test(L[i]))return L[i];return null};
+  if(c.pid==="anthropic")return pick(/sonnet/i)||L[0];
+  if(c.pid==="openai")return pick(/^gpt-[\d.]+-mini$/)||pick(/^gpt-.*mini/)||pick(/^gpt-/)||L[0];
+  return pick(/flash|instruct|chat|mini|small/i)||L[0];}
+function ensureCfg(){var c=aiCfg();
+  if(!c.err)return Promise.resolve(c);
+  if(!/^Model adı/.test(c.err))return Promise.reject(new Error(c.err));
+  var c2=aiCfg2();if(!c2)return Promise.reject(new Error("API anahtarını girin."));
+  $("aiOut").textContent="Model adı boş; kullanılabilir modeller getiriliyor…";
+  return listModels(c2).then(function(L){if(!L.length)throw new Error("Model listesi boş geldi. Model adını elle yazın.");
+    var m=pickModel(c2,L);$("aiM").value=m;$("aiModels").innerHTML=L.map(function(n){return '<option value="'+esc(n)+'">'}).join("");
+    c2.model=m;c2.typed=true;return c2;});}
+$("aiTest").addEventListener("click",function(){var o=$("aiOut");ensureCfg().then(function(c){
+  o.textContent="Bağlantı deneniyor…";aiSave();return llm("Kısa cevap ver.","Merhaba. Çalışıyorsan yalnızca «Tamam» yaz.",c).then(function(a){o.innerHTML='<span class="aiok">Bağlantı çalışıyor ('+esc(PR[c.pid].n+" · "+(st.gemModel&&c.fmt==="gemini"&&!c.typed?st.gemModel:c.model))+'). Cevap: '+esc((a||"").slice(0,60))+'</span>';});})
+  .catch(function(e){o.innerHTML='<span class="aierr">Hata: '+esc(aiErr(e))+'</span>';});});
 function aiAsk(){
   var q=$("q").value.trim(),o=$("aiOut");
   if(!q){o.textContent="Önce yukarıya bir soru yazın.";return;}
-  if(!$("aiK").value.trim()){o.textContent="API anahtarı girin.";return;}
-  aiSave();st.aiQ=q;$("aiGo").disabled=true;
+  $("aiGo").disabled=true;var c;
+  ensureCfg().then(function(cc){c=cc;aiSave();st.aiQ=q;
   o.textContent="1/2 Soru için arama kelimeleri çıkarılıyor…";
-  llm(SYS1,q).then(function(t){
+  return llm(SYS1,q,c);}).then(function(t){
     var m=t.match(/\[[\s\S]*\]/),w=[];try{w=JSON.parse(m[0]).filter(function(x){return typeof x==="string"}).slice(0,25)}catch(e){}
     st.extra=w;st.extraQ=q;render();st.aiQ=q;
     var ctx=(st.topTop||[]).slice(0,100).map(function(x){var v=x.v;return "["+v.s+":"+v.n+"] "+cleanTr(v.t).slice(0,350)}).join("\n");
     if(!ctx)throw new Error("İlgili ayet bulunamadı");
     o.textContent="2/2 "+(st.topTop||[]).slice(0,100).length+" ayet inceleniyor, cevap hazırlanıyor…";
-    return llm(SYS,"Soru: "+q+"\n\nMeal ayetleri:\n"+ctx);})
+    return llm(SYS,"Soru: "+q+"\n\nMeal ayetleri:\n"+ctx,c);})
   .then(function(a){o.innerHTML='<div class="aians">'+esc(a||"Boş cevap döndü.")+'</div><p class="note">Bu cevap yapay zekâ tarafından, yukarıdaki ayetlere dayanarak üretildi. Hata yapabilir. Alıntıları ayetlerle karşılaştırın.</p>';})
-  .catch(function(e){o.textContent="Hata: "+e.message+" (anahtar, model adı ve internet bağlantısını kontrol edin)";})
+  .catch(function(e){o.innerHTML='<span class="aierr">Hata: '+esc(aiErr(e))+"</span>";})
   .then(function(){$("aiGo").disabled=false;});}
 $("aiGo").addEventListener("click",aiAsk);aiLoad();
 

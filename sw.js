@@ -1,5 +1,5 @@
 /* Meal Arama: çevrimdışı çalışma. Dosyaları güncellediğinizde aşağıdaki sürüm numarasını artırın. */
-var V = "meal-arama-v6";
+var V = "meal-arama-v7";
 var CORE = ["./", "index.html", "veri.json", "arapca.json", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (e) {
