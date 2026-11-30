@@ -1,7 +1,9 @@
- MEAL ARAMA - YAPAY ZEKA YANITI
- Soru: Munafik kimdir
-
-----------
+MEAL ARAMA - YAPAY ZEKA YANITI
+Soru: Munafik kimdir
+Tarih: 2026-11-30 09:41
+Model: Özel / google/gemma-4-31b-it
+Sürüm: v1.8
+----------------------------------------
 
 Kısa Cevap:
 Mealdeki ayetlere göre münafık; diliyle iman ettiğini söyler ama kalbi inanmamış, Allah'ı ve Resulü'ni aldatmaya çalışan, namaza üşenerek ve gösteriş için kılan, yeminleri kalkan yapıp insanları Allah yolundan alıkoyan, müminlerle olduğunda onlarla olduğunu, kâfirlere gittiğinde onlarla olduğunu söyleyen, kalplerinde hastalık (şüphe/nifak) bulunan, yalan söyleyip sözlerinden dönen, Allah'ı az hatırlayan, cihad ve infak gibi ibadetlerden kaçınan, müminlerle alay eden, cehennemin en alt katında olacak kimselerdir.
