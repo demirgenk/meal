@@ -1,5 +1,6 @@
  MEAL ARAMA - YAPAY ZEKA YANITI
  Soru: Munafik kimdir
+
 ----------
 
 Kısa Cevap:
