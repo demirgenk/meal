@@ -1,0 +1,50 @@
+MEAL ARAMA - YAPAY ZEKA YANITI
+Soru: Kafir kimdir
+Tarih: 2026-11-30 09:41
+Model: Özel / google/gemma-4-31b-it
+Sürüm: v1.8
+Kullanılan ayetler: 29:47, 6:39, 4:137, 11:59, 4:155, 6:33, 109:1, 109:2, 109:3, 109:4, 109:5, 109:6, 9:125, 29:48, 40:6, 29:49, 5:10, 2:256, 57:19, 6:122, 2:161, 30:16, 40:56, 39:32, 22:57, 39:59, 2:39, 64:10, 16:39, 46:26, 28:48, 34:43, 74:16, 3:151, 50:24, 7:40, 4:138, 29:46, 4:140, 7:51, 6:4, 25:77, 6:38, 2:10, 43:40, 26:200, 2:88, 6:97, 20:56, 4:143, 6:40, 4:89, 6:25, 2:102, 2:93, 18:56, 98:1, 2:242, 48:26, 9:32, 6:32, 84:22, 3:90, 39:33, 5:41, 54:18, 16:105, 77:15, 77:19, 78:28, 57:9, 5:86, 6:93, 3:156, 12:1, 62:5, 29:68, 16:83, 3:196, 9:37, 5:102, 2:17, 6:49, 23:105, 7:66, 43:33, 9:85, 10:69, 3:184, 77:29, 7:37, 40:4, 7:177, 4:154, 2:257, 10:17, 5:110, 11:58, 11:60, 9:126
+----------------------------------------
+Meal ayetlerine göre kâfir; Allah'ın ayetlerini inkâr eden, hakikati yalanlayan, bilerek üstünü örten, Allah'a ortak koşan, O'na karşı yalan uyduran ve hakikate karşı inat eden kişidir.
+
+**Ayetleri ve Hakikati İnkâr Edenler**
+* Allah'ın ayetlerini inkâr edenler inatçı kâfirlerdir [29:47].
+* Ayetleri yalanlayanlar, sağır, dilsiz ve karanlıklar içinde kalmış gibidirler [6:39].
+* Allah'ın ayetlerini inkâr edenler zalimlerdir [29:49].
+* Ayetleri inkâr edip yalanlayanlar cehennemliktirler [5:10], [57:19], [22:57], [2:39], [64:10], [5:86].
+* Hakikati inkâr etmeye şartlanmış olanlar cehennemliktir [40:6].
+* Ayetleri inkâr edenler ve ahirete kavuşmayı yalanlayanlar azaba atılacaklardır [30:16].
+* Bilerek üstünü örtmek/inkâr etmek ve kâfir olarak ölmek, Allah'ın, meleklerin ve insanların lânetini getirir [2:161].
+* Ayetleri yalanlayıp onlara karşı kibirlenenler cennete giremezler [7:40].
+* Dinlerini eğlence ve oyun edinenler, ayetleri bile bile inkâr edenler kâfirlerdir [7:51].
+* Ayetleri yalanlayanlar ve kendilerine zulmedenlerin durumu kötüdür [7:177].
+
+**Yalan Uyduranlar ve Yalanlayanlar**
+* Kâfirler, bilip de üstünü örtenlerdir [109:1].
+* Allah'a karşı yalan uyduranlar ve kendisine gelen gerçeği/ayetleri yalan sayanlar zalimdir ve yerleri cehennemdir [39:32], [6:93], [29:68], [10:69], [7:37], [10:17].
+* Allah'ın ayetlerine inanmayanlar yalan uyduran yalancılardır [16:105].
+* Peygamberleri yalanlayanlar ve inkârcılar [3:184], [77:29].
+
+**İnat, Kibir ve Yanlış Tutumlar**
+* Hakka karşı inatçı olan, hayrı engelleyen, haddi aşan ve şüpheci olanlar kâfirdir [50:24].
+* Ayetlere karşı inatçı olanlar umduklarına kavuşamazlar [74:16].
+* Allah'ın ayetleri hakkında delilsiz tartışanların kalplerinde büyüklük taslama vardır [40:56].
+* Ayetler üzerinde inkâr edenler dışında kimse tartışmaya girişmez [40:4].
+* İnkârcılar, kalplerine cahiliye çağının öfkesini koymuşlardır [48:26].
+
+**Allah'a Ortak Koşanlar ve Yanlış Yolları İzleyenler**
+* Hakkında hiçbir delil olmadan Allah'a ortak koşanlar inkâr edenlerdir [3:151].
+* Kitap ehlinden inkâr edenler ile Allah'a ortak koşanlar, apaçık delil gelinceye kadar küfürden ayrılmamışlardır [98:1].
+* Rablerinin ayetlerini reddedip elçilerine isyan eden ve inatçı zorbaların emri ardınca yürüyenler (Âd halkı) inkârcı davranmıştır [11:59].
+* Şeytanların söylediklerine uyanlar kâfir olmuştur [2:102].
+
+**Kâfirlikle İlgili Diğer Durumlar**
+* İman ettikten sonra kâfir olanlar ve küfürlerini artıranlar, hakikati doğrulayıp inkârdan vazgeçmedikleri sürece Allah tarafından mağfiret edilmezler [4:137].
+* Kalplerinde hastalık (kâfirlik ve münafıklık) olanlar inkârlarını artırır ve kâfir olarak ölürler [9:125].
+* Münafıklar küfür ile iman arasında tereddüt halindedirler [4:143].
+* Kâfirlerin dostları, onları aydınlıktan karanlığa götüren şeytani güçlerdir [2:257].
+* Allah'ın nimetlerini bilip sonra inkâr edenlerin çoğu kâfirdir [16:83].
+
+«Bu cevap yalnızca mealdeki ayetlere dayanır; tefsir veya fetva değildir.»
+----------------------------------------
+Not: Bu cevap yalnızca mealdeki ayetlere dayanır; tefsir veya fetva değildir. Yapay zekâ hata yapabilir.
