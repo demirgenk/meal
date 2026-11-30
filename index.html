@@ -515,7 +515,7 @@ function render0(){
   var mb=$("more");if(mb)mb.addEventListener("click",function(){st.limit+=300;render()});}
 
 
-var APP_VER="1.8";$("ver").textContent="v"+APP_VER;
+var APP_VER="1.8.1";$("ver").textContent="v"+APP_VER;
 /* ---------- Tema ve süzgeç düğmeleri ---------- */
 var THEMES=[["acik","Açık","#f6f4ef","#1f5f5b"],["koyu","Koyu","#14191b","#6fc2ba"],["sepya","Sepya","#f1e4c8","#8a4b1f"],["gece","Gece mavisi","#0e1526","#7aa7ff"],["orman","Orman","#0f1f17","#7fd19a"],["kontrast","Yüksek kontrast","#000000","#ffd400"],["lavanta","Lavanta","#f3f0fa","#5b3fa6"]];
 function curTheme(){return document.documentElement.getAttribute("data-theme")||"";}
@@ -924,9 +924,11 @@ function readDir(){if(!DIR||!dirPerm)return Promise.resolve([]);var out=[],it=DI
   return next().catch(function(){return out});}
 function ftext(f){if(f.text)return f.text();return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error)};r.readAsText(f);});}
 /* --- depodaki ai_txt/ (salt okunur; ai_txt/index.json dosya adlarını sıralar) --- */
-function readRepo(){return fetch("ai_txt/index.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(L){
+var repoWarn="";
+function readRepo(){repoWarn="";return fetch("ai_txt/index.json").then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+  var L;try{L=JSON.parse(t.replace(/^\uFEFF/,""));}catch(e){L=(t.match(/"([^"]+\.txt)"/gi)||[]).map(function(x){return x.slice(1,-1)});repoWarn="ai_txt/index.json geçerli bir JSON değil (satır sonlarında virgül eksik olabilir; sonuncusu hariç her dosya adından sonra virgül gerekir). Dosya adları yine de okunmaya çalışıldı, ama dosyayı düzeltin.";}
   if(!Array.isArray(L))return [];L=L.map(function(x){return typeof x==="string"?x:x&&x.name}).filter(function(n){return n&&/\.txt$/i.test(n)}).slice(0,300);
-  return Promise.all(L.map(function(n){return fetch("ai_txt/"+encodeURIComponent(n)).then(function(r){return r.ok?r.text():null}).then(function(t){return t?{name:n,text:t,ts:0}:null},function(){return null})}));
+  return Promise.all(L.map(function(n){return fetch("ai_txt/"+encodeURIComponent(n)).then(function(r){if(!r.ok){repoWarn+=(repoWarn?" ":"")+"Bulunamadı: "+n+" (adı ve büyük/küçük harfi kontrol edin).";return null}return r.text()}).then(function(t2){return t2?{name:n,text:t2,ts:0}:null},function(){return null})}));
   }).then(function(a){return (a||[]).filter(Boolean)},function(){return []});}
 function loadSaved(){var map={};
   function add(list,tag){(list||[]).forEach(function(x){var r=map[x.name];if(!r){r=parseTxt(x.name,x.text,x.ts||0);r.src=[];map[x.name]=r;}if(r.src.indexOf(tag)<0)r.src.push(tag);});}
@@ -988,7 +990,7 @@ function drawSaved(){
     return '<div class="svi" data-n="'+esc(r.name)+'"><div class="svq">'+esc(r.q)+'</div><div class="meta">'+fmtDate(r.ts)+" · "+esc(r.src.join(" + "))+" · "+esc(r.name)+'</div><div class="btnrow"><button class="ibtn" type="button" data-a="open">Aç</button><button class="ibtn" type="button" data-a="read">▶ Oku</button><button class="ibtn" type="button" data-a="share">Paylaş</button>'+(ro?'':'<button class="ibtn" type="button" data-a="del">Sil</button>')+'</div></div>';}).join("")
     :'<p class="note">'+(q.length?"Aramaya uyan kayıt yok.":"Henüz kayıt yok. Bir soruyu yapay zekâyla cevaplattığınızda yanıt buraya otomatik kaydedilir. .txt dosyalarını “İçe aktar” ile de ekleyebilirsiniz.")+'</p>';
   $("svDir").hidden=!window.showDirectoryPicker;$("svPerm").hidden=!(DIR&&!dirPerm);
-  $("svDirMsg").textContent=DIR?(dirPerm?"Bağlı klasör: "+DIR.name+" (okuma ve yazma açık).":"Bağlı klasör var, izin verilmesi gerekiyor."):"";}
+  $("svDirMsg").textContent=(DIR?(dirPerm?"Bağlı klasör: "+DIR.name+" (okuma ve yazma açık). ":"Bağlı klasör var, izin verilmesi gerekiyor. "):"")+repoWarn;}
 $("svQ").addEventListener("input",drawSaved);
 var delArm=null;
 $("svList").addEventListener("click",function(e){var b=e.target.closest("button[data-a]");if(!b)return;var n=b.closest(".svi").dataset.n,r=SV.filter(function(x){return x.name===n})[0];if(!r)return;var a=b.dataset.a;
