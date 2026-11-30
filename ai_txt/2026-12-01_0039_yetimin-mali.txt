@@ -1,0 +1,45 @@
+MEAL ARAMA - YAPAY ZEKA YANITI
+Soru: Yetimin malı
+Tarih: 2026-12-01 00:39
+Model: Özel / nvidia/nemotron-3-ultra-550b-a55b
+Sürüm: v1.8.1
+Kullanılan ayetler: 3:161, 2:188, 12:79, 2:276, 2:182, 42:36, 8:41, 4:3, 43:77, 7:169, 3:160, 3:162, 89:20, 111:2, 104:3, 4:9, 4:127, 24:52, 6:152, 9:69, 2:267, 17:33, 92:11, 22:60, 4:6, 39:69, 24:33, 2:237, 27:14, 2:277, 12:78, 104:2, 4:29, 92:17, 2:275, 89:17, 17:34, 2:177, 4:2, 26:84, 24:50, 24:29, 22:17, 33:24, 3:81, 69:25, 19:79, 71:21, 4:25, 15:88, 2:278, 16:96, 58:12, 4:7, 2:183, 2:221, 9:34, 2:186, 42:39, 53:22, 2:190, 3:163, 4:10, 42:38, 9:9, 24:22, 51:53, 2:264, 68:27, 4:160, 24:51, 12:19, 3:115, 2:272, 27:85, 9:104, 2:279, 57:10, 42:40, 2:155, 89:19, 10:31, 6:70, 2:265, 28:39, 4:24, 42:35, 42:41, 16:118, 5:62, 36:54, 107:5, 2:231, 46:19, 4:1, 26:227, 2:240, 6:131, 24:32, 9:103
+----------------------------------------
+**Kısa Cevap:**  
+Kur’an’da yetimin malı, veliler/kasaplar tarafından korunduğu, adaletle yönetildiği, yetim erginliğe (rüşd) ulaştığında tamamen kendisine teslim edildiği, haksız yere yenenin cehennem ateşiyle cezalandırılacağı, malın israf edilip erken tüketilmesinin yasaklandığı, yetime haksızlık edilmemesi için Allah’tan korkulmasının emredildiği açıkça belirtilmiştir.
+
+---
+
+### 1. Yetimin Malının Teslimi ve Korunması
+**Ayetler:** [4:6], [17:34], [6:152]  
+- **4:6:** Yetimler evlilik/rüşd çağına gelinceye kadar denetlenir (gözetilir); onlarda akıl olgunluğu (rüşd) görülünce malları derhal kendilerine verilir. Mallar, yetim büyüyecek diye israf ve acele ile yenenmez. Zengin veli iffetle (malından yemeden) davranır, fakir veli mazeretiyle uygun ölçüde yer. Teslim sırasında şahitler alınması emredilmiştir.  
+- **17:34:** Yetimin malına, erginlik (rüşd) çağına ulaşıncaya kadar, onun yararı dışında dokunulmaz.  
+- **6:152:** Rüşd çağına erişinceye kadar yetimin malına sadece “en iyi tutumla” (islah/koruma amacıyla) yaklaşılır.
+
+### 2. Yetimin Malını Haksız Yere Yeme Yasağı ve Cezası
+**Ayetler:** [4:2], [4:10], [89:17], [89:19], [2:188], [4:127]  
+- **4:2:** Yetimlere mallarını verin; temizi pis (haram) olanla değiştirmeyin; onların mallarını kendi malınıza katıp yemeyin; bu büyük bir günahtır.  
+- **4:10:** Yetimlerin mallarını haksız yere yiyenler, karınlarına ateş yemiş olurlar; çılgın bir ateşe (cehenneme) gireceklerdir.  
+- **89:17:** “Hayır, siz yetime karşı cömert davranmıyorsunuz” denilerek yetim malına el koyma/ihmal tarihlendiştirilmiştir.  
+- **89:19:** “Siz mirası (yetimlerin hakkını) hak gözetmeden yiyorsunuz” buyurulmuştur.  
+- **2:188:** Birbirinizin mallarını (yetim malları da dahil) haksız yollarla yemeyin; hile ile haklı malı yemeye kalkışmayın.  
+- **4:127:** Yetimlerin mallarını verip onlarla evlenmek (malı ele geçirmek) amacıyla hareket edilmesi yasaklanmış, yetimlere adaletli davranmak emredilmiştir.
+
+### 3. Velilerin Sorumluluğu ve Allah’tan Korkma
+**Ayetler:** [4:9], [2:220*]  
+- **4:9:** Geride gücü yetmeyen çocuklar bırakanlar, yetimlere haksızlık etmekten korkup titresinler; Allah’tan sakınsınlar ve doğru söz söylesinler.  
+- *Not: Sağlanan metinde 2:220 numaralı ayet (“Dünya ve ahiret hakkında soruyorlar… yetimlerle iyileştirin…”) yer almamaktadır; bu nedenle kullanmamıştır.*
+
+### 4. Genel İlkeler: Haksızlık Yasağı, Adalet ve Amanet
+**Ayetler:** [2:188], [3:161], [4:29], [17:33], [42:40]  
+- **2:188 / 4:29:** Mülleri haksız yollarla yemek, hile ile başkalarının malını (yetim malı da dahil) gasp etmek haramdır.  
+- **3:161:** Emanete (ganimet/devlet/yetim malı da kapsayan amanetler) hıyanet etmek, kıyamette boynunda günah olarak gelir.  
+- **17:33 / 42:40:** Haksızlık yapmamak, haksızlığın karşılığının haksızlık kadar olması (affetmek daha hayırlıdır) prensibi yetim malı için de geçerlidir.
+
+---
+
+**Not:** Meal metinlerdeki köşeli parantezli açıklamalar (ör. “emanete (ganimet malına)”, “rüşd çağına erişinceye kadar” vb.) yayıncıya aittir, ayet metninin kendisi değildir; yukarıdaki cevapta bu ayrım gözetilmiştir.
+
+Bu cevap yalnızca mealdeki ayetlere dayanır; tefsir veya fetva değildir.
+----------------------------------------
+Not: Bu cevap yalnızca mealdeki ayetlere dayanır; tefsir veya fetva değildir. Yapay zekâ hata yapabilir.
