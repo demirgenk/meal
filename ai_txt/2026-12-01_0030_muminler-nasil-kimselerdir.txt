@@ -1,0 +1,42 @@
+MEAL ARAMA - YAPAY ZEKA YANITI
+Soru: müminler nasıl kimselerdir
+Tarih: 2026-12-01 00:30
+Model: Özel / google/gemma-4-31b-it
+Sürüm: v1.8.1
+Kullanılan ayetler: 27:2, 8:2, 5:55, 48:20, 9:79, 39:14, 10:62, 22:37, 26:217, 14:12, 18:110, 58:13, 23:2, 2:283, 2:277, 38:46, 42:22, 33:35, 21:73, 2:110, 9:75, 17:9, 4:103, 12:64, 2:177, 9:58, 9:54, 3:122, 2:43, 9:60, 26:142, 3:160, 98:5, 9:18, 5:12, 96:11, 2:271, 30:45, 29:65, 4:9, 3:159, 24:56, 58:10, 33:31, 21:28, 8:34, 9:51, 31:4, 19:55, 9:71, 33:33, 19:31, 48:10, 39:38, 38:44, 27:1, 50:39, 44:18, 9:11, 2:239, 38:45, 20:112, 9:100, 20:132, 2:83, 56:86, 23:3, 39:15, 48:18, 3:113, 24:47, 8:61, 2:264, 10:61, 9:73, 3:26, 36:59, 49:3, 11:56, 16:128, 31:17, 2:240, 42:15, 40:38, 57:18, 20:82, 26:216, 10:87, 11:115, 24:37, 9:98, 8:65, 39:61, 5:52, 22:78, 26:177, 26:106, 26:161, 16:97, 48:27
+----------------------------------------
+Müminler; Allah'a, ahirete, meleklere, kitaplara ve peygamberlere inanan; namaz kılan, zekat veren, salih ameller işleyen, yalnızca Allah'a güvenen, güzel ahlak sahibi ve itaatkâr kimselerdir.
+
+**İnanç ve İman**
+* Allah'a, ahiret gününe, meleklere, kitaplara ve peygamberlere inanırlar [2:177].
+* Ahirete kesin olarak inanırlar [27:2], [31:4].
+* Allah'a ve ahiret gününe inanıp salih amel işlerler [10:62], [9:18].
+* Peygamberlere inanır ve onları desteklerler [5:12].
+* Saf bir inançla Allah'a kulluk ederler [98:5].
+
+**İbadetler**
+* Namaz kılarlar [27:2], [5:55], [2:277], [21:73], [31:4], [9:11], [22:78].
+* Namazlarını vakitlerinde kılarlar [4:103] ve namazda huşu içindedirler [23:2].
+* Zekat verirler [27:2], [5:55], [2:277], [21:73], [2:43], [9:11], [22:78].
+* Oruç tutarlar [33:35].
+
+**Allah'a Güven ve Manevi Durum**
+* Allah anıldığı zaman yürekleri titrer, O'nun ayetleri okunduğunda imanları artar [8:2].
+* Yalnızca Rablerine dayanıp güvenirler [8:2], [3:122], [3:160], [58:10].
+* Yalnızca Allah'a tevekkül ederler [9:51].
+* Allah'tan başka kimseden korkmazlar [9:18].
+
+**Salih Ameller ve Ahlaki Özellikler**
+* Salih amellerde bulunurlar [10:62], [2:277], [17:9], [16:97], [20:112].
+* Kötü ve çirkin şeylerden yüz çevirirler [23:3].
+* Sabırlı, mütevazi, doğru ve itaatkâr kimselerdir [33:35].
+* İhlaslı ve samimi bir şekilde kulluk ederler [39:14].
+
+**Sosyal Sorumluluk ve İlişkiler**
+* Yakınlarına, yetimlere, yoksullara, yolda kalmışlara, dilenenlere ve kölelere sevdiği maldan harcarlar [2:177].
+* Birbirlerinin dostu ve yardımcısıdırlar; iyiliği emreder, kötülükten men ederler [9:71].
+* Allah'a ve Elçisine itaat ederler [9:71], [33:33], [58:13].
+
+«Bu cevap yalnızca mealdeki ayetlere dayanır; tefsir veya fetva değildir.»
+----------------------------------------
+Not: Bu cevap yalnızca mealdeki ayetlere dayanır; tefsir veya fetva değildir. Yapay zekâ hata yapabilir.
