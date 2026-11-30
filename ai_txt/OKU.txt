@@ -1,0 +1,20 @@
+ai_txt klasörü
+==============
+Buraya .txt biçiminde kaydedilmiş yapay zekâ yanıtları konur. Meal Arama bu klasörü okur ve
+"Konu / soru" modundaki "Kayıtlı yanıtlar (ai_txt)" bölümünde listeler.
+
+Yeni dosya eklemek için:
+1) .txt dosyasını bu klasöre koyun.
+2) index.json dosyasına dosya adını ekleyin (GitHub Pages klasör listeleyemediği için gereklidir).
+   Uygulamadaki "Hepsini indir (.zip)" düğmesi, hazır bir index.json ile birlikte tüm yanıtları indirir.
+
+Dosya biçimi (uygulama bu biçimde kaydeder, ama başlıksız düz metin dosyaları da okunur):
+
+  MEAL ARAMA - YAPAY ZEKA YANITI
+  Soru: ...
+  Tarih: YYYY-AA-GG SS:DD
+  Model: ...
+  Kullanılan ayetler: 32:11, 8:50
+  ----------------------------------------
+  Cevap metni
+  ----------------------------------------

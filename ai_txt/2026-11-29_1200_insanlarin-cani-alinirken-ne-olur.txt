@@ -1,0 +1,35 @@
+MEAL ARAMA - YAPAY ZEKA YANITI
+Soru: İnsanların canı alınırken ne olur
+Tarih: 2026-11-29 12:00
+Model: Claude (sohbet, örnek kayıt)
+Sürüm: v1.8
+Kullanılan ayetler: 32:11, 6:61, 39:42, 8:50, 47:27, 6:93, 4:97, 16:28, 16:32, 41:30, 56:83-87, 75:26-30, 50:19, 4:18, 23:99-100, 71:3
+----------------------------------------
+Kısa cevap: Mealdeki ayetlere göre canı melekler alır; inkâr edenler için bu an sert ve korkutucu, inananlar için selâm ve müjde ile geçer. Can çekişme anında kişi çaresizdir ve ölüm geldikten sonra tövbe ve geri dönüş fırsatı kalmaz.
+
+1. Canı alan kim?
+- "Size vekil kılınan ölüm meleği canınızı alacak, sonra Rabbinize döndürüleceksiniz." [32:11]
+- Allah'ın elçileri, hiç eksik fazla yapmadan kişiyi vefat ettirir [6:61].
+- Allah canları ölümleri sırasında alır, ölmeyenlerinkini de uykuları sırasında alır [39:42].
+
+2. İnkâr edenler ve zalimler için
+- Melekler yüzlerine ve sırtlarına vurarak canlarını alır [8:50, 47:27].
+- Zalimler ölümün boğucu dalgaları içindedir; melekler ellerini uzatıp "Haydi canlarınızı kurtarın!" der [6:93].
+- Melekler onlara "Ne işte idiniz?" diye sorar [4:97].
+- Bazıları teslim olup kötülük yaptıklarını inkâr eder, ama Allah bilir [16:28].
+
+3. İnananlar ve dosdoğru olanlar için
+- Melekler, canlarını tertemiz hâlde alırken "Size selâm olsun. Yaptığınız iyi işlere karşılık cennete girin" der [16:32].
+- Rabbimiz Allah'tır deyip dosdoğru olanların üzerine melekler iner ve "Korkmayın, üzülmeyin, size vaat edilen cennetle sevinin!" der [41:30].
+
+4. Can çekişme anı
+- Can boğaza dayanır; çevredekiler bakakalır, ama Allah o kişiye onlardan daha yakındır, onlar ise görmez [56:83-85].
+- Can köprücük kemiklerine dayanınca "Çare bulan yok mudur?" denir ve o gün sevk Rabbinedir [75:26-30].
+- Ölümün sarhoşluğu gerçekten gelir [50:19]. Çıkmak üzere olan canı geri çevirmek mümkün değildir [56:86-87].
+
+5. Ölüm gelince artık geç
+- Ölüm gelince tövbe kabul edilmez [4:18].
+- İnkârcılardan biri "Rabbim, beni geri çevir, yapmadan bıraktığım iyi işleri yapayım" der; ayet buna "Hayır" der [23:99-100].
+- Belirlenen ecel ertelenmez [71:3].
+----------------------------------------
+Not: Bu cevap yalnızca mealdeki ayetlere dayanır; tefsir veya fetva değildir. Bu dosya, uygulamanın depodaki ai_txt klasörünü okuyabildiğini göstermek için konmuş bir örnektir.

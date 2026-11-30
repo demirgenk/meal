@@ -92,6 +92,16 @@ mark{background:var(--mark);color:var(--mark-fg);border-radius:2px;padding:0 1px
 .btnrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 details.adv{margin-top:6px}details.adv summary{cursor:pointer;font-size:.82rem;color:var(--muted);font-weight:500}
 .aiok{color:var(--accent)}.aierr{color:#c0392b}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px}
+.acts select{font:inherit;font-size:.8rem;padding:5px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.aq{margin-top:10px;font-size:.9rem;color:var(--muted)}
+.aians h4{margin:10px 0 2px;font-size:1rem}
+.aians a.ref{color:var(--accent);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.refbox{border-left:3px solid var(--accent);background:var(--soft);padding:8px 10px;border-radius:6px;margin:8px 0;font-size:.92rem}
+#aShare{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#aShare a.ibtn{text-decoration:none}
+.svi{border-top:1px solid var(--line);padding:8px 0}.svq{font-weight:600}
+.svi .meta{font-size:.74rem;color:var(--muted);margin:2px 0 6px;word-break:break-all}
 .aiRow label.chk{flex-direction:row;align-items:center;color:var(--fg)}
 .aians{white-space:pre-wrap;margin-top:12px;max-width:68ch;font-family:var(--display);font-size:1.05rem}
 #aiOut{margin-top:8px}
@@ -234,10 +244,20 @@ body{font-size:14.5px}
       </details>
       <div class="aiRow">
         <label class="chk"><input type="checkbox" id="aiR"> Bu cihazda hatırla</label>
+        <label class="chk"><input type="checkbox" id="aiAuto" checked> Yanıtı ai_txt’ye otomatik kaydet</label>
         <span class="btnrow"><button type="button" class="ibtn" id="aiTest">Bağlantıyı dene</button><button type="button" class="ibtn" id="aiClear">Anahtarı sil</button></span>
       </div>
       <button id="aiGo" type="button" class="more" style="margin:10px 0 0">Soruyu cevapla</button>
       <div id="aiOut" aria-live="polite"></div>
+    </details>
+    <details class="ai" id="saved"><summary>Kayıtlı yanıtlar (ai_txt) <span id="svN"></span></summary>
+      <p class="note">Yanıtlar <b>.txt</b> dosyası olarak <b>ai_txt</b> klasöründe tutulur: bu cihazda (uygulamanın içinde), bilgisayarda isterseniz bağlayacağınız gerçek bir klasörde ve depodaki <code>ai_txt/</code> klasöründe (salt okunur). Uygulama hepsini okur; açabilir, sesli okuyabilir, paylaşabilirsiniz.</p>
+      <div class="aiRow"><label class="wide">Kayıtlarda ara <input id="svQ" type="search" placeholder="Soru veya cevap içinde ara" autocomplete="off"></label></div>
+      <div class="btnrow" style="margin:8px 0"><button class="ibtn" type="button" id="svImp">İçe aktar (.txt)</button><button class="ibtn" type="button" id="svZip">Hepsini indir (.zip)</button><button class="ibtn" type="button" id="svDir" hidden>Klasör bağla</button><button class="ibtn" type="button" id="svPerm" hidden>Klasöre izin ver</button></div>
+      <input type="file" id="svFile" accept=".txt,text/plain" multiple hidden>
+      <p class="note" id="svDirMsg"></p>
+      <p class="note" id="svMsg" aria-live="polite"></p>
+      <div id="svList"></div>
     </details>
   </div>
   <div class="status" id="status" aria-live="polite">Veri yükleniyor…</div>
@@ -495,7 +515,7 @@ function render0(){
   var mb=$("more");if(mb)mb.addEventListener("click",function(){st.limit+=300;render()});}
 
 
-var APP_VER="1.7";$("ver").textContent="v"+APP_VER;
+var APP_VER="1.8";$("ver").textContent="v"+APP_VER;
 /* ---------- Tema ve süzgeç düğmeleri ---------- */
 var THEMES=[["acik","Açık","#f6f4ef","#1f5f5b"],["koyu","Koyu","#14191b","#6fc2ba"],["sepya","Sepya","#f1e4c8","#8a4b1f"],["gece","Gece mavisi","#0e1526","#7aa7ff"],["orman","Orman","#0f1f17","#7fd19a"],["kontrast","Yüksek kontrast","#000000","#ffd400"],["lavanta","Lavanta","#f3f0fa","#5b3fa6"]];
 function curTheme(){return document.documentElement.getAttribute("data-theme")||"";}
@@ -633,7 +653,7 @@ function renderTopic(){
   Object.keys(r.sureHit||{}).forEach(function(n){li+='<li>Kavram bir sure adıyla eşleşti: '+esc(r.sureHit[n])+' suresi öne çıkarıldı.</li>'});
   li+='<li>Bulunan ayetlerin komşu ayetleri de ilgili sayıldı (anlatım genellikle birkaç ayet sürer). Komşu ayetler soluk çizgiyle işaretlidir.</li>';
   li+='<li>Ayetler, kelimelerin nadirliğine ve ayette kaç kez geçtiğine göre puanlandı. En yüksek puanlı '+top.length+' ayet gösteriliyor (toplam '+r.found+' ilgili ayet).</li>';
-  log.innerHTML='<div class="log"><h3>Yapılan aramalar</h3><ol>'+li+'</ol></div>';
+  log.innerHTML='<div class="log"><h3>Yapılan aramalar</h3><ol>'+li+'</ol></div>'+relSaved(r.used);
   if(!top.length){status.textContent="";chips.innerHTML="";out.innerHTML='<div class="empty">İlgili ayet bulunamadı. Soruyu daha kısa veya farklı kelimelerle yazın.</div>';return;}
   var groups={},ids=[];
   top.forEach(function(x){var s=x.v.s;if(!groups[s]){groups[s]=[];ids.push(s)}groups[s].push(x)});
@@ -649,7 +669,7 @@ function renderTopic(){
   if(r.found>top.length)html+='<button class="more" id="more">Daha fazla göster ('+(r.found-top.length)+' ayet daha)</button>';
   out.innerHTML=html;
   var mb=$("more");if(mb)mb.addEventListener("click",function(){st.tn=(st.tn||60)+60;render()});
-  if(st.aiQ!==q.trim())$("aiOut").innerHTML="";}
+  if(st.aiQ!==q.trim()&&!st.keepAns)$("aiOut").innerHTML="";}
 $("out").addEventListener("click",function(e){var b=e.target.closest("[data-ex]");if(!b)return;$("q").value=b.dataset.ex;st.tn=60;render();});
 
 /* ---------- İsteğe bağlı: kullanıcının kendi API anahtarıyla özet ---------- */
@@ -768,16 +788,17 @@ function aiAsk(){
   var q=$("q").value.trim(),o=$("aiOut");
   if(!q){o.textContent="Önce yukarıya bir soru yazın.";return;}
   $("aiGo").disabled=true;var c;
-  ensureCfg().then(function(cc){c=cc;aiSave();st.aiQ=q;
+  ensureCfg().then(function(cc){c=cc;aiSave();st.aiQ=q;st.keepAns=false;adStop();
   o.textContent="1/2 Soru için arama kelimeleri çıkarılıyor…";
   return llm(SYS1,q,c);}).then(function(t){
     var m=t.match(/\[[\s\S]*\]/),w=[];try{w=JSON.parse(m[0]).filter(function(x){return typeof x==="string"}).slice(0,25)}catch(e){}
     st.extra=w;st.extraQ=q;render();st.aiQ=q;
     var ctx=(st.topTop||[]).slice(0,100).map(function(x){var v=x.v;return "["+v.s+":"+v.n+"] "+cleanTr(v.t).slice(0,350)}).join("\n");
     if(!ctx)throw new Error("İlgili ayet bulunamadı");
+    st.lastRefs=(st.topTop||[]).slice(0,100).map(function(x){return x.v.s+":"+x.v.n}).join(", ");
     o.textContent="2/2 "+(st.topTop||[]).slice(0,100).length+" ayet inceleniyor, cevap hazırlanıyor…";
     return llm(SYS,"Soru: "+q+"\n\nMeal ayetleri:\n"+ctx,c);})
-  .then(function(a){o.innerHTML='<div class="aians">'+esc(a||"Boş cevap döndü.")+'</div><p class="note">Bu cevap yapay zekâ tarafından, yukarıdaki ayetlere dayanarak üretildi. Hata yapabilir. Alıntıları ayetlerle karşılaştırın.</p>';})
+  .then(function(a){onAnswer(q,a,c);})
   .catch(function(e){o.innerHTML='<span class="aierr">Hata: '+esc(aiErr(e))+"</span>";})
   .then(function(){$("aiGo").disabled=false;});}
 $("aiGo").addEventListener("click",aiAsk);aiLoad();
@@ -820,7 +841,7 @@ function speakNext(){
   u.onerror=function(e){if(rd.on&&!(e&&(e.error==="canceled"||e.error==="interrupted")))speakNext();};
   speechSynthesis.speak(u);}
 function startReading(start){
-  if(!TTS)return;stopReading();
+  if(!TTS)return;adStop();stopReading();
   var els=[].slice.call(document.querySelectorAll("#out .v"));if(!els.length)return;
   rd.els=els;rd.q=buildQueue(els,start||0);rd.i=0;rd.k=-1;rd.on=true;rd.paused=false;setBtns();
   speechSynthesis.cancel();speakNext();}
@@ -842,6 +863,172 @@ $("ttsWhat").addEventListener("change",updateNote);
 $("out").addEventListener("click",function(e){var b=e.target.closest(".play");if(!b)return;
   var el=b.closest(".v"),els=[].slice.call(document.querySelectorAll("#out .v"));startReading(Math.max(0,els.indexOf(el)));});
 window.addEventListener("pagehide",function(){if(TTS)speechSynthesis.cancel();});
+
+/* ---------- Yapay zekâ cevabı: sesli okuma, paylaş, TXT ve ai_txt klasörü ---------- */
+var SV=[],noop=function(){};
+var LINE="----------------------------------------";
+function p2(n){return (n<10?"0":"")+n;}
+function fmtDate(ts){var d=new Date(ts);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+" "+p2(d.getHours())+":"+p2(d.getMinutes());}
+function plain(t){return t.replace(/\*\*/g,"").replace(/^#{1,6}\s*/gm,"").replace(/^\s*[*]\s+/gm,"• ");}
+function mdLite(t){var h=esc(t);
+  h=h.replace(/^#{1,6}\s*(.+)$\n?/gm,"<h4>$1</h4>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/^\s*[*]\s+/gm,"• ");
+  return h.replace(/\[([^\]\n]*\d{1,3}\s*:\s*\d{1,3}[^\]\n]*)\]/g,function(m,inner){
+    return "["+inner.replace(/(\d{1,3})\s*:\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/g,function(r,s,a){return '<a href="#" class="ref" data-ref="'+s+":"+a+'">'+r.trim()+"</a>"})+"]";});}
+function speakable(t){
+  t=t.replace(/\[([^\]]*)\]/g,function(m,inner){var refs=inner.match(/\d{1,3}\s*:\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?/g);if(!refs)return "";
+    return refs.map(function(r){var p=r.split(":"),s=+p[0],a=p[1].replace(/\s+/g,""),rg=/[-–]/.test(a);a=a.replace(/[-–]/," ile ");return (byNo[s]?byNo[s].ad+" suresi ":"sure "+s+" ")+a+(rg?" arası ayetler":" numaralı ayet");}).join(", ");});
+  return t.replace(/[*_`#>]+/g,"").replace(/^\s*[-•]\s+/gm,"").replace(/\s+/g," ").trim();}
+/* --- sesli okuma (cevap) --- */
+var ad={on:false,paused:false,q:[],i:0};
+function adBtns(){var b=document.querySelector('#aiOut [data-act=pause]'),s=document.querySelector('#aiOut [data-act=stop]'),r=document.querySelector('#aiOut [data-act=read]');
+  if(b){b.hidden=!ad.on;b.textContent=ad.paused?"▶ Devam":"⏸ Duraklat";}if(s)s.hidden=!ad.on;if(r)r.textContent=ad.on?"↺ Baştan oku":"▶ Sesli oku";}
+function adNext(){if(!ad.on)return;if(ad.i>=ad.q.length){adStop();return;}
+  var u=new SpeechSynthesisUtterance(ad.q[ad.i++]);u.lang="tr-TR";var v=pickVoice("tr");if(v)u.voice=v;
+  var r=document.getElementById("aRate");u.rate=parseFloat(r&&r.value)||1;
+  u.onend=function(){if(ad.on)adNext();};u.onerror=function(e){if(ad.on&&!(e&&(e.error==="canceled"||e.error==="interrupted")))adNext();};
+  speechSynthesis.speak(u);}
+function adStart(text){if(!TTS){$("aSaved")&&($("aSaved").textContent="Bu tarayıcıda sesli okuma yok.");return;}
+  stopReading();ad.on=false;speechSynthesis.cancel();ad.q=chunks(speakable(text));ad.i=0;ad.on=true;ad.paused=false;adBtns();adNext();}
+function adStop(){var was=ad.on;ad.on=false;ad.paused=false;if(TTS&&(was||speechSynthesis.speaking))speechSynthesis.cancel();adBtns();}
+function adPause(){if(!ad.on)return;if(ad.paused){speechSynthesis.resume();ad.paused=false;}else{speechSynthesis.pause();ad.paused=true;}adBtns();}
+/* --- TXT biçimi --- */
+function buildTxt(r){return "MEAL ARAMA - YAPAY ZEKA YANITI\nSoru: "+r.q+"\nTarih: "+fmtDate(r.ts)+"\nModel: "+(r.model||"-")+"\nSürüm: v"+APP_VER+"\nKullanılan ayetler: "+(r.refs||"-")+"\n"+LINE+"\n"+r.text+"\n"+LINE+"\nNot: Bu cevap yalnızca mealdeki ayetlere dayanır; tefsir veya fetva değildir. Yapay zekâ hata yapabilir.\n";}
+function parseTxt(name,raw,fts){var L=raw.replace(/\r/g,"").split("\n"),r={name:name,raw:raw,q:"",ts:fts||Date.now(),model:"",refs:"",text:""},
+  dash=function(s){return /^-{10,}\s*$/.test(s)},fd=L.findIndex(dash);
+  (fd>=0?L.slice(0,fd):[]).forEach(function(l){var m;
+    if((m=l.match(/^Soru:\s*(.*)$/)))r.q=m[1].trim();
+    else if((m=l.match(/^Tarih:\s*(\d{4})-(\d\d)-(\d\d)(?:\s+(\d\d):(\d\d))?/)))r.ts=new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)).getTime();
+    else if((m=l.match(/^Model:\s*(.*)$/)))r.model=m[1];else if((m=l.match(/^Kullanılan ayetler:\s*(.*)$/)))r.refs=m[1];});
+  if(fd>=0){var rest=L.slice(fd+1),sd=rest.findIndex(dash);r.text=(sd>=0?rest.slice(0,sd):rest).join("\n").trim();}
+  else{var nz=L.filter(function(x){return x.trim()});r.q=r.q||(nz[0]||name).replace(/^#+\s*/,"").slice(0,200);r.text=raw.trim();}
+  if(!r.q)r.q=name.replace(/\.txt$/i,"");return r;}
+function uniqueName(rec){var d=new Date(rec.ts),slug=norm(rec.q).s.trim().replace(/ +/g,"-").replace(/[^a-z0-9-]/g,"").slice(0,40)||"yanit",
+  base=d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"_"+p2(d.getHours())+p2(d.getMinutes())+"_"+slug,n=base+".txt",i=2;
+  while(SV.some(function(x){return x.name===n}))n=base+"-"+(i++)+".txt";return n;}
+/* --- IndexedDB: cihazdaki ai_txt klasörü --- */
+var _db=null;
+function idb(){if(_db)return _db;if(!window.indexedDB)return Promise.reject(new Error("indexedDB yok"));
+  _db=new Promise(function(res,rej){var r=indexedDB.open("meal-ai",1);r.onupgradeneeded=function(){var d=r.result;d.createObjectStore("ans",{keyPath:"name"});d.createObjectStore("kv");};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};});return _db;}
+function tx(store,mode,fn){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction(store,mode),rq=fn(t.objectStore(store));t.oncomplete=function(){res(rq&&rq.result)};t.onerror=t.onabort=function(){rej(t.error)};});});}
+/* --- bağlı gerçek klasör (masaüstü Chrome/Edge) --- */
+var DIR=null,dirPerm=false;
+function dirCheck(){if(!DIR||!DIR.queryPermission){dirPerm=false;return Promise.resolve();}
+  return DIR.queryPermission({mode:"readwrite"}).then(function(p){dirPerm=p==="granted"},function(){dirPerm=false});}
+function dirInit(){if(!window.showDirectoryPicker)return Promise.resolve();
+  return tx("kv","readonly",function(s){return s.get("dir")}).then(function(h){DIR=h||null},noop).then(dirCheck);}
+function dirWrite(name,text){if(!DIR||!dirPerm)return Promise.resolve(false);
+  return DIR.getFileHandle(name,{create:true}).then(function(fh){return fh.createWritable()}).then(function(w){return w.write(text).then(function(){return w.close()})}).then(function(){return true},function(){return false});}
+function readDir(){if(!DIR||!dirPerm)return Promise.resolve([]);var out=[],it=DIR.entries();
+  function next(){return it.next().then(function(r){if(r.done)return out;var n=r.value[0],h=r.value[1];
+    if(h.kind==="file"&&/\.txt$/i.test(n))return h.getFile().then(function(f){return ftext(f).then(function(t){out.push({name:n,text:t,ts:f.lastModified})})}).then(next,next);return next();});}
+  return next().catch(function(){return out});}
+function ftext(f){if(f.text)return f.text();return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error)};r.readAsText(f);});}
+/* --- depodaki ai_txt/ (salt okunur; ai_txt/index.json dosya adlarını sıralar) --- */
+function readRepo(){return fetch("ai_txt/index.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(L){
+  if(!Array.isArray(L))return [];L=L.map(function(x){return typeof x==="string"?x:x&&x.name}).filter(function(n){return n&&/\.txt$/i.test(n)}).slice(0,300);
+  return Promise.all(L.map(function(n){return fetch("ai_txt/"+encodeURIComponent(n)).then(function(r){return r.ok?r.text():null}).then(function(t){return t?{name:n,text:t,ts:0}:null},function(){return null})}));
+  }).then(function(a){return (a||[]).filter(Boolean)},function(){return []});}
+function loadSaved(){var map={};
+  function add(list,tag){(list||[]).forEach(function(x){var r=map[x.name];if(!r){r=parseTxt(x.name,x.text,x.ts||0);r.src=[];map[x.name]=r;}if(r.src.indexOf(tag)<0)r.src.push(tag);});}
+  return Promise.all([tx("ans","readonly",function(s){return s.getAll()}).then(function(a){return a||[]},function(){return []}),dirCheck().then(readDir),readRepo()]).then(function(res){
+    add(res[2],"depo");add(res[0],"cihaz");add(res[1],"klasör");
+    SV=Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){return b.ts-a.ts});drawSaved();if(st.main==="topic")render();});}
+function saveAns(rec){var parts=[];
+  return tx("ans","readwrite",function(s){return s.put({name:rec.name,text:rec.raw,ts:rec.ts})}).then(function(){parts.push("cihazdaki ai_txt klasörüne")},noop)
+  .then(function(){return dirWrite(rec.name,rec.raw)}).then(function(ok){if(ok)parts.push("bağlı klasöre")})
+  .then(function(){SV=SV.filter(function(x){return x.name!==rec.name});var r=parseTxt(rec.name,rec.raw,rec.ts);r.src=[];if(parts.length){r.src.push("cihaz");if(parts.length>1)r.src.push("klasör");}
+    rec.src=r.src.slice();SV.unshift(r);SV.sort(function(a,b){return b.ts-a.ts});drawSaved();
+    return parts.length?"Kaydedildi: "+parts.join(" ve ")+" ("+rec.name+").":"Kalıcı kayıt yapılamadı (tarayıcı izin vermiyor). TXT olarak indirin.";});}
+/* --- dosya indirme, kopyalama, paylaşma --- */
+function dlBlob(name,blob){var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);}
+function fbCopy(t){try{var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();var ok=document.execCommand("copy");a.remove();return !!ok}catch(e){return false}}
+function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(function(){return true},function(){return fbCopy(t)});return Promise.resolve(fbCopy(t));}
+function shareText(rec){return "Soru: "+rec.q+"\n\n"+plain(rec.text)+"\n\n— Meal Arama (Viyana Kuran Okulu meali). Yapay zekâ cevabıdır; tefsir veya fetva değildir.";}
+function say(m){var e=document.getElementById("aSaved");if(e)e.textContent=m;}
+function doShare(rec){var txt=shareText(rec);
+  if(navigator.share){navigator.share({title:"Meal Arama: "+rec.q,text:txt}).catch(function(e){if(e&&e.name==="AbortError")return;copyText(txt).then(function(ok){say(ok?"Paylaşım açılamadı, metin panoya kopyalandı.":"Paylaşım açılamadı.")})});return;}
+  var box=document.getElementById("aShare");if(!box)return;var t2=encodeURIComponent(txt.slice(0,3000));
+  box.hidden=false;box.innerHTML='<a class="ibtn" target="_blank" rel="noopener" href="https://wa.me/?text='+t2+'">WhatsApp</a><a class="ibtn" target="_blank" rel="noopener" href="https://t.me/share/url?url=%20&text='+t2+'">Telegram</a><a class="ibtn" href="mailto:?subject='+encodeURIComponent("Meal Arama: "+rec.q)+"&body="+t2+'">E-posta</a>';
+  copyText(txt).then(function(ok){say(ok?"Bu tarayıcıda sistem paylaşım menüsü yok. Metin panoya kopyalandı, istediğiniz uygulamaya yapıştırabilirsiniz.":"Bu tarayıcıda sistem paylaşım menüsü yok.")});}
+function shareFile(rec){var f=new File([rec.raw],rec.name,{type:"text/plain"});navigator.share({files:[f],title:"Meal Arama yanıtı"}).catch(function(e){if(!(e&&e.name==="AbortError"))say("Dosya paylaşılamadı.")});}
+function findV(s,a){for(var i=0;i<V.length;i++){var v=V[i];if(v.s===s&&v.n<=a&&a<=v.e)return v;}return null;}
+function showRef(ref){var p=ref.split(":"),s=+p[0],a=+p[1],b=document.getElementById("refBox");if(!b)return;var v=findV(s,a);
+  if(b.dataset.ref===ref&&!b.hidden){b.hidden=true;return;}b.dataset.ref=ref;b.hidden=false;
+  b.innerHTML=v?'<b>'+s+":"+a+" "+esc(byNo[s].ad)+"</b><br>"+esc(v.t):"Bu ayet mealde bulunamadı ("+esc(ref)+").";}
+function showAnswer(rec){adStop();st.ans=rec;
+  var canFile=false;try{canFile=!!(navigator.canShare&&window.File&&navigator.canShare({files:[new File(["x"],"a.txt",{type:"text/plain"})]}))}catch(e){}
+  $("aiOut").innerHTML='<div class="aq">Soru: <b>'+esc(rec.q)+'</b></div><div class="aians">'+mdLite(rec.text)+'</div><div class="acts">'
+   +(TTS?'<button class="ibtn" type="button" data-act="read">▶ Sesli oku</button><button class="ibtn" type="button" data-act="pause" hidden>⏸ Duraklat</button><button class="ibtn" type="button" data-act="stop" hidden>■ Durdur</button><select id="aRate" aria-label="Okuma hızı"><option value="0.85">Yavaş</option><option value="1" selected>Normal</option><option value="1.25">Hızlı</option></select>':'')
+   +'<button class="ibtn" type="button" data-act="share">Paylaş</button><button class="ibtn" type="button" data-act="copy">Kopyala</button><button class="ibtn" type="button" data-act="txt">TXT indir</button>'
+   +(canFile?'<button class="ibtn" type="button" data-act="file">Dosya olarak paylaş</button>':'')
+   +((rec.src&&rec.src.length)?'':'<button class="ibtn" type="button" data-act="save">ai_txt’ye kaydet</button>')
+   +'</div><div id="aShare" hidden></div><div id="refBox" class="refbox" hidden></div><p class="note" id="aSaved"></p><p class="note">'+esc(rec.model?"Model: "+rec.model+". ":"")+'Bu cevap yapay zekâ tarafından, bulunan ayetlere dayanarak üretildi. Hata yapabilir. [sure:ayet] bağlantılarına dokunarak ayetin metnini görün ve karşılaştırın. Tefsir veya fetva değildir.</p>';}
+function onAnswer(q,a,c){var rec={q:q,text:(a||"").trim(),ts:Date.now(),model:(PR[c.pid]?PR[c.pid].n:"")+" / "+((c.fmt==="gemini"&&st.gemModel&&!c.typed)?st.gemModel:c.model),refs:st.lastRefs||""};
+  if(!rec.text){$("aiOut").textContent="Boş cevap döndü.";return;}
+  rec.name=uniqueName(rec);rec.raw=buildTxt(rec);rec.src=[];st.keepAns=false;showAnswer(rec);
+  if($("aiAuto").checked)saveAns(rec).then(function(m){say(m)});}
+function openSaved(r){st.keepAns=true;showAnswer(r);$("ai").open=true;if($("aiOut").scrollIntoView)$("aiOut").scrollIntoView({block:"start",behavior:"smooth"});}
+$("aiOut").addEventListener("click",function(e){
+  var rf=e.target.closest("a.ref");if(rf){e.preventDefault();showRef(rf.dataset.ref);return;}
+  var b=e.target.closest("button[data-act]");if(!b||!st.ans)return;var a=b.dataset.act,rec=st.ans;
+  if(a==="read")adStart(rec.text);else if(a==="pause")adPause();else if(a==="stop")adStop();
+  else if(a==="share")doShare(rec);
+  else if(a==="copy")copyText(shareText(rec)).then(function(ok){say(ok?"Panoya kopyalandı.":"Kopyalanamadı.")});
+  else if(a==="txt"){dlBlob(rec.name,new Blob([rec.raw],{type:"text/plain;charset=utf-8"}));say("TXT dosyası indirildi: "+rec.name);}
+  else if(a==="file")shareFile(rec);
+  else if(a==="save")saveAns(rec).then(function(m){say(m);b.hidden=true;});});
+try{$("aiAuto").checked=localStorage.getItem("meal.aiauto")!=="0";}catch(e){}
+$("aiAuto").addEventListener("change",function(){try{localStorage.setItem("meal.aiauto",this.checked?"1":"0")}catch(e){}});
+/* --- kayıtlı yanıtlar listesi --- */
+function drawSaved(){
+  $("svN").textContent=SV.length?"("+SV.length+")":"";
+  var q=norm($("svQ").value).s.trim().split(" ").filter(Boolean);
+  var L=SV.filter(function(r){if(!q.length)return true;if(!r._f)r._f=norm(r.q+" "+r.text).s;return q.every(function(t){return r._f.indexOf(t)>=0})}).slice(0,100);
+  $("svList").innerHTML=L.length?L.map(function(r){var ro=r.src.length===1&&r.src[0]==="depo";
+    return '<div class="svi" data-n="'+esc(r.name)+'"><div class="svq">'+esc(r.q)+'</div><div class="meta">'+fmtDate(r.ts)+" · "+esc(r.src.join(" + "))+" · "+esc(r.name)+'</div><div class="btnrow"><button class="ibtn" type="button" data-a="open">Aç</button><button class="ibtn" type="button" data-a="read">▶ Oku</button><button class="ibtn" type="button" data-a="share">Paylaş</button>'+(ro?'':'<button class="ibtn" type="button" data-a="del">Sil</button>')+'</div></div>';}).join("")
+    :'<p class="note">'+(q.length?"Aramaya uyan kayıt yok.":"Henüz kayıt yok. Bir soruyu yapay zekâyla cevaplattığınızda yanıt buraya otomatik kaydedilir. .txt dosyalarını “İçe aktar” ile de ekleyebilirsiniz.")+'</p>';
+  $("svDir").hidden=!window.showDirectoryPicker;$("svPerm").hidden=!(DIR&&!dirPerm);
+  $("svDirMsg").textContent=DIR?(dirPerm?"Bağlı klasör: "+DIR.name+" (okuma ve yazma açık).":"Bağlı klasör var, izin verilmesi gerekiyor."):"";}
+$("svQ").addEventListener("input",drawSaved);
+var delArm=null;
+$("svList").addEventListener("click",function(e){var b=e.target.closest("button[data-a]");if(!b)return;var n=b.closest(".svi").dataset.n,r=SV.filter(function(x){return x.name===n})[0];if(!r)return;var a=b.dataset.a;
+  if(a==="open")openSaved(r);
+  else if(a==="read"){openSaved(r);adStart(r.text);}
+  else if(a==="share"){st.ans=r;doShare(r);}
+  else if(a==="del"){if(delArm!==n){delArm=n;b.textContent="Silmek için tekrar dokunun";setTimeout(function(){if(delArm===n){delArm=null;if(b.isConnected)b.textContent="Sil"}},3500);return;}
+    delArm=null;tx("ans","readwrite",function(s){return s.delete(n)}).then(noop,noop).then(function(){return DIR&&dirPerm?DIR.removeEntry(n).then(noop,noop):0}).then(loadSaved);}});
+$("svImp").addEventListener("click",function(){$("svFile").click()});
+$("svFile").addEventListener("change",function(){var inp=this,fs=[].slice.call(inp.files);if(!fs.length)return;
+  Promise.all(fs.map(function(f){return ftext(f).then(function(t){var name=f.name.replace(/[^\w.\-çğıöşüÇĞİÖŞÜ ]+/g,"_");if(!/\.txt$/i.test(name))name+=".txt";var r=parseTxt(name,t,f.lastModified);
+    return tx("ans","readwrite",function(s){return s.put({name:name,text:t,ts:r.ts})}).then(noop,noop).then(function(){return dirWrite(name,t)});});}))
+  .then(function(){inp.value="";$("svMsg").textContent=fs.length+" dosya içe aktarıldı ve ai_txt klasörüne eklendi.";return loadSaved();});});
+$("svDir").addEventListener("click",function(){window.showDirectoryPicker({mode:"readwrite"}).then(function(h){return h.name==="ai_txt"?h:h.getDirectoryHandle("ai_txt",{create:true})}).then(function(h){DIR=h;dirPerm=true;
+  return tx("kv","readwrite",function(s){return s.put(h,"dir")}).then(noop,noop)}).then(function(){return Promise.all(SV.filter(function(r){return r.src.indexOf("klasör")<0&&r.src.indexOf("depo")<0}).map(function(r){return dirWrite(r.name,r.raw)}))}).then(loadSaved).catch(function(e){if(!(e&&e.name==="AbortError"))$("svMsg").textContent="Klasör bağlanamadı: "+(e&&e.message||e);});});
+$("svPerm").addEventListener("click",function(){if(!DIR||!DIR.requestPermission)return;DIR.requestPermission({mode:"readwrite"}).then(function(p){dirPerm=p==="granted";return loadSaved()});});
+/* --- ZIP (ai_txt klasörünü tek dosya olarak indir) --- */
+function crc32(u8){var t=crc32.t;if(!t){t=crc32.t=[];for(var n=0,c;n<256;n++){c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}}var x=0xFFFFFFFF;for(var i=0;i<u8.length;i++)x=t[(x^u8[i])&255]^(x>>>8);return (x^0xFFFFFFFF)>>>0;}
+function makeZip(files){var enc=new TextEncoder(),parts=[],cd=[],off=0;
+  files.forEach(function(f){var nb=enc.encode(f.name),crc=crc32(f.data),d=new Date(f.ts||Date.now()),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+    var lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(10,tm,true);lh.setUint16(12,dt,true);lh.setUint32(14,crc,true);lh.setUint32(18,f.data.length,true);lh.setUint32(22,f.data.length,true);lh.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(lh.buffer),nb,f.data);
+    var ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(12,tm,true);ch.setUint16(14,dt,true);ch.setUint32(16,crc,true);ch.setUint32(20,f.data.length,true);ch.setUint32(24,f.data.length,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);
+    cd.push(new Uint8Array(ch.buffer),nb);off+=30+nb.length+f.data.length;});
+  var cs=cd.reduce(function(a,b){return a+b.length},0),en=new DataView(new ArrayBuffer(22));en.setUint32(0,0x06054b50,true);en.setUint16(8,files.length,true);en.setUint16(10,files.length,true);en.setUint32(12,cs,true);en.setUint32(16,off,true);
+  return new Blob(parts.concat(cd,[new Uint8Array(en.buffer)]),{type:"application/zip"});}
+$("svZip").addEventListener("click",function(){if(!SV.length){$("svMsg").textContent="İndirilecek kayıt yok.";return;}
+  var enc=new TextEncoder(),files=SV.map(function(r){return {name:"ai_txt/"+r.name,data:enc.encode(r.raw),ts:r.ts}});
+  files.push({name:"ai_txt/index.json",data:enc.encode(JSON.stringify(SV.map(function(r){return r.name}),null,1)+"\n"),ts:Date.now()});
+  dlBlob("ai_txt.zip",makeZip(files));$("svMsg").textContent=SV.length+" yanıt ai_txt.zip içinde indirildi. Depoya yüklemek için zip içindeki ai_txt klasörünü kopyalayın.";});
+/* --- arama yaparken kayıtlı benzer yanıtları göster --- */
+function relSaved(used){if(!SV.length||!used||!used.length)return "";
+  var keys=used.map(function(w){return kk(w)}).filter(function(k){return k.length>=3});if(!keys.length)return "";
+  var sc=SV.map(function(rec){if(!rec._f)rec._f=norm(rec.q+" "+rec.text).s;var n=0;keys.forEach(function(k){if(rec._f.indexOf(k)>=0)n++});return {rec:rec,n:n}})
+   .filter(function(x){return x.n>=Math.max(1,Math.ceil(keys.length*0.6))}).sort(function(a,b){return b.n-a.n||b.rec.ts-a.rec.ts}).slice(0,3);
+  if(!sc.length)return "";
+  return '<div class="log"><h3>Kayıtlı yanıtlarda bulunanlar (ai_txt)</h3><ul>'+sc.map(function(x){return '<li><a href="#" data-open="'+esc(x.rec.name)+'">'+esc(x.rec.q)+'</a> <span class="meta">'+fmtDate(x.rec.ts)+"</span></li>"}).join("")+"</ul></div>";}
+$("tLog").addEventListener("click",function(e){var a=e.target.closest("a[data-open]");if(!a)return;e.preventDefault();var n=a.dataset.open,r=SV.filter(function(x){return x.name===n})[0];if(r)openSaved(r);});
+dirInit().then(loadSaved,loadSaved);
+
 
 $("out").addEventListener("click",function(e){var b=e.target.closest("button[data-s]");if(!b)return;
   st.sure=b.dataset.s;$("fSure").value=st.sure;st.limit=150;render();window.scrollTo(0,0);});
